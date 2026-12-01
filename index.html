@@ -1,0 +1,2710 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Freight Sticker Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #eceee3;
+        --panel: #ffffff;
+        --panel-2: #f4f5ec;
+        --ink: #1d2416;
+        --ink-soft: #55604a;
+        --line: #d4d8c2;
+        --accent: #55663a;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3e8d2;
+        --danger: #b3352b;
+        --ok: #06a450;
+        --field: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14160f;
+          --panel: #1f2218;
+          --panel-2: #262a1d;
+          --ink: #ecefdc;
+          --ink-soft: #a9b294;
+          --line: #3a402c;
+          --accent: #8ba364;
+          --accent-ink: #14160f;
+          --accent-soft: #2e3520;
+          --danger: #e08a80;
+          --ok: #38c973;
+          --field: #171a12;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+      header.intro {
+        margin: 4px 0 18px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header.intro h1 { font-size: 1.55rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+      header.intro p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; max-width: 62ch; }
+      .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+      .sync-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 0.78rem; font-weight: 700; padding: 6px 11px;
+        border-radius: 999px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--ink-soft);
+      }
+      .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); opacity: 0.45; }
+      .sync-pill.connected { color: var(--ok); border-color: var(--ok); }
+      .sync-pill.connected .dot { background: var(--ok); opacity: 1; }
+      .sync-pill.error { color: var(--danger); border-color: var(--danger); }
+      .sync-pill.error .dot { background: var(--danger); opacity: 1; }
+      .settings-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 8px 14px; min-height: 2.6rem; border-radius: 11px;
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      }
+      .settings-btn:hover { border-color: var(--accent); }
+      .settings-btn svg { width: 19px; height: 19px; flex: none; }
+
+      .layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+      @media (min-width: 940px) {
+        .layout { grid-template-columns: minmax(340px, 430px) 1fr; }
+        .preview-col { position: sticky; top: 16px; }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(29, 36, 22, 0.07), 0 8px 24px rgba(29, 36, 22, 0.05);
+      }
+      .card + .card { margin-top: 16px; }
+      .card h2 {
+        font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.09em;
+        color: var(--ink-soft); margin: 0 0 12px; font-weight: 700;
+      }
+      label.f { display: block; margin-bottom: 12px; }
+      label.f:last-child { margin-bottom: 0; }
+      label.f span { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 5px; }
+      label.f small { display: block; font-weight: 400; color: var(--ink-soft); margin-top: 4px; font-size: 0.78rem; }
+      input[type="text"], input[type="date"], textarea, select {
+        width: 100%; padding: 8px 10px; font: inherit; font-size: 0.94rem;
+        color: var(--ink); background: var(--field);
+        border: 1px solid var(--line); border-radius: 9px;
+      }
+      textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; min-height: 92px; resize: vertical; }
+      input[type="text"]:focus, input[type="date"]:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      input.ur { font-family: "Noto Nastaliq Urdu", serif; font-size: 1.05rem; line-height: 2; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .rowline {
+        display: grid; grid-template-columns: 1fr 100px auto; gap: 6px; margin-bottom: 8px; align-items: end;
+      }
+      .rowline label span { display: block; font-size: 0.75rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+      .row-acts { display: flex; gap: 4px; }
+      .icon-btn {
+        width: 34px; height: 38px; border-radius: 9px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink); font-size: 0.95rem; font-weight: 700;
+        cursor: pointer; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .icon-btn.danger { color: var(--danger); font-size: 1.15rem; }
+      .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+      .btn {
+        font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        padding: 8px 13px; min-height: 2.55rem;
+      }
+      .btn.sm { min-height: 2rem; padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.active { background: var(--accent-soft); border-color: var(--accent); }
+      .btn:active:not(:disabled) { transform: translateY(1px); }
+      .btn:disabled { opacity: 0.55; cursor: wait; }
+      .add-row { width: 100%; margin-top: 2px; }
+
+      .sticker-stage {
+        background:
+          repeating-conic-gradient(rgba(120,128,96,0.16) 0% 25%, transparent 0% 50%) 0 0 / 26px 26px,
+          var(--panel-2);
+        border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+        overflow: auto;
+      }
+      .sticker-stage.bg-white { background: #ffffff; }
+      .sticker-stage.bg-dark { background: #121310; }
+      .sticker-stage.bg-kraft { background: #b58d5c; }
+      .sticker-stage svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+      .export-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+      .export-bar select { width: auto; }
+      .export-bar .grow { flex: 1 1 180px; }
+      #status { font-size: 0.88rem; color: var(--ink-soft); margin: 10px 2px 0; min-height: 1.2em; }
+      #status.err { color: var(--danger); }
+      #resultBox { display: none; margin-top: 14px; }
+      #resultBox img {
+        width: 100%; max-width: 420px; display: block; border-radius: 12px;
+        border: 1px solid var(--line); background:
+          repeating-conic-gradient(rgba(120,128,96,0.16) 0% 25%, transparent 0% 50%) 0 0 / 26px 26px;
+      }
+      #resultBox p { font-size: 0.88rem; color: var(--ink-soft); }
+
+      /* Settings Modal */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(15, 18, 12, 0.56);
+        backdrop-filter: blur(3px);
+        display: none; align-items: center; justify-content: center;
+        padding: 16px; z-index: 1000;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal {
+        width: 100%; max-width: 720px; max-height: 90vh;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        display: flex; flex-direction: column; overflow: hidden;
+      }
+      .modal-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px; border-bottom: 1px solid var(--line);
+      }
+      .modal-head h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+      .modal-tabs {
+        display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px;
+        background: var(--panel-2); border-bottom: 1px solid var(--line);
+      }
+      .tab-btn {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 0.82rem; font-weight: 700;
+        cursor: pointer; min-height: 2rem;
+      }
+      .tab-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+      .tab-pane { display: none; }
+      .tab-pane.active { display: block; }
+      .subcard {
+        border: 1px solid var(--line); background: var(--panel-2); border-radius: 12px;
+        padding: 14px; margin-bottom: 14px;
+      }
+      .subcard:last-child { margin-bottom: 0; }
+      .subcard h3 {
+        margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase;
+        letter-spacing: 0.08em; color: var(--ink-soft);
+      }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+      .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; margin: 8px 0; cursor: pointer; }
+      .check-row input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .preset {
+        display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 5px 11px 5px 6px; font: inherit; font-size: 0.82rem; font-weight: 600;
+        min-height: 2.3rem;
+      }
+      .preset .sw { width: 19px; height: 19px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.18); flex: none; }
+      .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+      .colors label span { display: block; font-size: 0.74rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+      input[type="color"] {
+        width: 100%; height: 40px; padding: 3px; border: 1px solid var(--line);
+        border-radius: 9px; background: var(--field); cursor: pointer;
+      }
+      .arrow-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      @media (min-width: 560px) { .arrow-grid { grid-template-columns: repeat(5, 1fr); } }
+      .arrow-opt {
+        display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px;
+        border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+        color: var(--ink); cursor: pointer; font: inherit; font-size: 0.72rem; font-weight: 600;
+      }
+      .arrow-opt.active { border: 2px solid var(--accent); background: var(--accent-soft); }
+      .arrow-opt svg { width: 54px; height: 32px; display: block; }
+      .qr-flex { display: flex; gap: 14px; align-items: center; }
+      .qr-thumb {
+        width: 86px; height: 86px; flex: none; border: 1px solid var(--line);
+        border-radius: 8px; background: #fff; object-fit: contain;
+      }
+      .qr-flex .stack { display: grid; gap: 7px; flex: 1; }
+      .tpl-list { display: grid; gap: 6px; margin-top: 10px; }
+      .tpl-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel);
+        font-size: 0.85rem; font-weight: 600;
+      }
+      .tpl-item .btns { display: flex; gap: 6px; }
+      .hint { font-size: 0.79rem; color: var(--ink-soft); margin: 8px 0 0; }
+      #fbStatusMsg { font-size: 0.84rem; margin-top: 8px; color: var(--ink-soft); min-height: 1.2em; }
+      #fbStatusMsg.err { color: var(--danger); }
+      #fbStatusMsg.ok { color: var(--ok); }
+
+      .hist-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+      .hist-toolbar input[type="text"] { flex: 1 1 180px; }
+      .hist-list { display: grid; gap: 10px; }
+      .hist-item {
+        border: 1px solid var(--line); background: var(--panel-2); border-radius: 12px;
+        padding: 12px; display: grid; gap: 6px;
+      }
+      .hist-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .hist-title { font-weight: 700; font-size: 0.94rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .hist-badge {
+        font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink-soft);
+        text-transform: uppercase; letter-spacing: 0.05em;
+      }
+      .hist-badge.saved { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+      .hist-meta { font-size: 0.78rem; color: var(--ink-soft); }
+      .hist-rates { font-size: 0.84rem; color: var(--ink); line-height: 1.45; }
+      .hist-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+      .hist-empty { text-align: center; padding: 28px 12px; color: var(--ink-soft); font-size: 0.9rem; }
+
+      #printSheet { display: none; }
+      @media print {
+        body { background: #fff !important; }
+        .wrap, .modal-backdrop { display: none !important; }
+        #printSheet {
+          display: grid !important; grid-template-columns: repeat(2, 1fr);
+          gap: 10mm; padding: 8mm; width: 100%; justify-items: center;
+        }
+        #printSheet .cell { border: 1px dashed #bbb; padding: 3mm; width: 100%; display: flex; justify-content: center; }
+        #printSheet .cell img { width: 100%; max-width: 82mm; height: auto; display: block; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <div>
+          <h1>Freight Sticker Maker</h1>
+          <p>Edit the rates, destinations, phones or validity date on the left — the sticker updates as you type. Open Settings to customize arrows, colours, QR, templates &amp; Firebase sync.</p>
+        </div>
+        <div class="header-actions">
+          <span class="sync-pill" id="headerSyncPill" title="Firebase Sync Status">
+            <span class="dot"></span>
+            <span id="headerSyncText">Local</span>
+          </span>
+          <button class="settings-btn" id="openHistoryBtn" type="button" aria-label="Open History and Saved Entries" title="History & Saved Entries">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <span id="historyBtnLabel">History (0)</span>
+          </button>
+          <button class="settings-btn" id="openSettingsBtn" type="button" aria-label="Open Settings" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <div class="form-col">
+          <section class="card">
+            <h2>Sticker text</h2>
+            <label class="f">
+              <span>Top line (Urdu)</span>
+              <input class="ur" type="text" id="inTitle" dir="rtl" lang="ur" />
+            </label>
+            <label class="f">
+              <span>Route line (Urdu, red)</span>
+              <input class="ur" type="text" id="inRoute" dir="rtl" lang="ur" />
+            </label>
+            <div class="grid2">
+              <label class="f">
+                <span>Origin city (blue word)</span>
+                <input class="ur" type="text" id="inOrigin" dir="rtl" lang="ur" />
+                <small>Shown as “freight from … to” beside the arrows.</small>
+              </label>
+              <label class="f">
+                <span>Company name (Urdu)</span>
+                <input class="ur" type="text" id="inCompany" dir="rtl" lang="ur" />
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Destinations &amp; freight rates</h2>
+            <div id="rowsForm"></div>
+            <button class="btn add-row" id="addRowBtn" type="button">+ Add destination</button>
+          </section>
+
+          <section class="card">
+            <h2>Contact &amp; validity</h2>
+            <div class="grid2">
+              <label class="f">
+                <span>Phone 1</span>
+                <input type="text" id="inPhone1" inputmode="tel" />
+              </label>
+              <label class="f">
+                <span>Phone 2</span>
+                <input type="text" id="inPhone2" inputmode="tel" />
+              </label>
+            </div>
+            <label class="f">
+              <span>Valid till</span>
+              <input type="text" id="inValid" placeholder="24-NOV-2026" />
+              <small>Printed on the green badge, e.g. 24-NOV-2026.</small>
+            </label>
+          </section>
+        </div>
+
+        <div class="preview-col">
+          <div class="sticker-stage" id="stickerStage">
+            <svg id="stickerSvg" viewBox="0 0 1000 980" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Freight rate sticker preview">
+              <defs>
+                <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop id="bgStop1" offset="0" stop-color="#e3dac8" />
+                  <stop id="bgStop2" offset="1" stop-color="#dad0bc" />
+                </linearGradient>
+              </defs>
+              <rect id="outerRing" x="6" y="6" width="988" height="968" rx="222" fill="none" stroke="#e8dc38" stroke-width="5" />
+              <rect id="shadowRect" x="26" y="28" width="956" height="936" rx="208" fill="#141a10" opacity="0.14" />
+              <rect id="bgRect" x="22" y="22" width="956" height="936" rx="208" fill="url(#bgGrad)" stroke="#6a5e46" stroke-width="32" />
+              <rect id="pinRect" x="39" y="39" width="922" height="902" rx="192" fill="none" stroke="#b8897b" stroke-width="2.5" opacity="0.85" />
+              <image id="qrImg" x="98" y="142" width="122" height="122" preserveAspectRatio="xMidYMid meet" />
+              <text id="tTitle" x="0" y="178" text-anchor="start" direction="rtl" font-family="'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" font-size="44" font-weight="700" fill="#2d309b"></text>
+              <rect id="titleRule" x="308" y="196" width="594" height="5" fill="#06a450" />
+              <text id="tRoute" x="0" y="286" text-anchor="start" direction="rtl" font-family="'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" font-size="60" font-weight="700" fill="#de155b"></text>
+              <g id="rowsG"></g>
+              <g id="arrowsG"></g>
+              <text id="tOrigin" x="0" y="514" text-anchor="start" direction="rtl" font-family="'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" font-size="38" fill="#141414"></text>
+              <g id="companyG">
+                <image id="companyLogoImg" x="0" y="698" width="76" height="76" preserveAspectRatio="xMidYMid meet" style="display:none;" />
+                <text id="tCompany" x="0" y="766" text-anchor="start" direction="rtl" font-family="'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif" font-size="84" font-weight="700" fill="#141414"></text>
+              </g>
+              <rect id="compRule" x="366" y="788" width="268" height="4" fill="#06a450" />
+              <image id="waImg" x="366" y="822" width="44" height="44" preserveAspectRatio="xMidYMid meet" />
+              <g id="phoneSvgIcon" style="display:none;" transform="translate(366, 822)">
+                <rect width="44" height="44" rx="10" fill="#06a450" />
+                <path d="M15.2 11.5c.6-.5 1.4-.4 1.9.2l2.6 3.2c.4.5.4 1.3-.1 1.8l-1.5 1.5c1.1 2.1 2.8 3.8 4.9 4.9l1.5-1.5c.5-.5 1.3-.5 1.8-.1l3.2 2.6c.6.5.7 1.3.2 1.9l-1.3 1.7c-.7.9-1.9 1.3-3 1-5-1.3-9.3-5.6-10.6-10.6-.3-1.1.1-2.3 1-3l1.4-1.6z" fill="#ffffff" />
+              </g>
+              <text id="tPhone1" x="428" y="834" font-family="'Archivo', Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="1" fill="#141414"></text>
+              <text id="tPhone2" x="428" y="875" font-family="'Archivo', Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="1" fill="#141414"></text>
+              <g id="badgeG">
+                <rect id="badgeRect" x="315" y="890" width="370" height="36" rx="2" fill="#06a450" />
+                <text id="tValid" x="500" y="917" text-anchor="middle" font-family="'Archivo', Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="1" fill="#fafa0e"></text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="export-bar">
+            <select id="sizeSel" aria-label="PNG size">
+              <option value="1200">PNG · 1200 px</option>
+              <option value="1800" selected>PNG · 1800 px</option>
+              <option value="2400">PNG · 2400 px</option>
+            </select>
+            <button class="btn" id="saveEntryBtn" type="button">Save entry</button>
+            <button class="btn primary grow" id="downloadBtn" type="button">Download sticker PNG</button>
+          </div>
+          <p id="status" role="status"></p>
+
+          <div class="card" id="resultBox">
+            <h2>Your sticker PNG</h2>
+            <img id="resultImg" alt="Rendered sticker PNG, ready to save" />
+            <p>If the download didn’t start on its own, press and hold (or right-click) the image above and save it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (all settings managed here) -->
+    <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="settingsTitle">⚙ Sticker Settings &amp; Firebase Sync</h2>
+          <button class="btn sm" id="closeSettingsBtn" type="button">Done</button>
+        </div>
+
+        <div class="modal-tabs" id="settingsTabs">
+          <button class="tab-btn active" type="button" data-tab="tabDesign">Design &amp; Colours</button>
+          <button class="tab-btn" type="button" data-tab="tabQr">QR Code</button>
+          <button class="tab-btn" type="button" data-tab="tabText">Currency &amp; Labels</button>
+          <button class="tab-btn" type="button" data-tab="tabFirebase">Firebase Sync</button>
+          <button class="tab-btn" type="button" data-tab="tabExport">Templates &amp; Export</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tab 1: Design & Colours -->
+          <div class="tab-pane active" id="tabDesign">
+            <div class="subcard">
+              <h3>Arrow design</h3>
+              <div class="arrow-grid" id="arrowGrid"></div>
+            </div>
+
+            <div class="subcard">
+              <h3>Colours &amp; theme presets</h3>
+              <div class="presets" id="presets"></div>
+              <div class="colors">
+                <label><span>Border</span><input type="color" id="cBorder" /></label>
+                <label><span>Outer rim</span><input type="color" id="cOuter" /></label>
+                <label><span>Inner line</span><input type="color" id="cInner" /></label>
+                <label><span>Background</span><input type="color" id="cBg" /></label>
+                <label><span>Blue text</span><input type="color" id="cBlue" /></label>
+                <label><span>Red text</span><input type="color" id="cRed" /></label>
+                <label><span>Green</span><input type="color" id="cGreen" /></label>
+                <label><span>Badge text</span><input type="color" id="cBadgeText" /></label>
+                <label><span>Black text</span><input type="color" id="cInk" /></label>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <h3>Layout &amp; preview stage</h3>
+              <div class="grid2">
+                <label class="f">
+                  <span>Sticker corner shape</span>
+                  <select id="shapeSel">
+                    <option value="squircle">Reference Squircle</option>
+                    <option value="rounded">Classic Rounded</option>
+                    <option value="square">Square Card</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>Preview background</span>
+                  <select id="stageBgSel">
+                    <option value="check">Checkerboard</option>
+                    <option value="bg-white">White</option>
+                    <option value="bg-dark">Dark</option>
+                    <option value="bg-kraft">Kraft Cardboard</option>
+                  </select>
+                </label>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="chkPricePills" />
+                <span>Show white pill background behind rates</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tab 2: QR Code -->
+          <div class="tab-pane" id="tabQr">
+            <div class="subcard">
+              <h3>QR code — automatic (Reference style)</h3>
+              <div class="grid2">
+                <label class="f">
+                  <span>QR style</span>
+                  <select id="qrStyleSel">
+                    <option value="reference">Reference Gradient + Emblem</option>
+                    <option value="classic">Classic Black &amp; White</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>QR action mode</span>
+                  <select id="qrModeSel">
+                    <option value="url">Custom Link / URL</option>
+                    <option value="whatsapp">WhatsApp Chat</option>
+                    <option value="tel">Direct Call (tel:)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid2">
+                <label class="f">
+                  <span>Country code (for Phone 1)</span>
+                  <select id="countryCodeSel">
+                    <option value="92">+92 (Pakistan)</option>
+                    <option value="971">+971 (UAE)</option>
+                    <option value="93">+93 (Afghanistan)</option>
+                    <option value="98">+98 (Iran)</option>
+                    <option value="966">+966 (Saudi Arabia)</option>
+                    <option value="">None (use full digits)</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>Pre-filled WhatsApp message</span>
+                  <input type="text" id="inQrWaMsg" placeholder="Optional inquiry message..." />
+                </label>
+              </div>
+              <label class="f">
+                <span>Link the QR code opens</span>
+                <input type="text" id="inQrLink" inputmode="url" autocomplete="off" spellcheck="false" />
+              </label>
+              <div class="qr-flex">
+                <img class="qr-thumb" id="qrThumb" alt="Current QR code used on the sticker" />
+                <div class="stack">
+                  <button class="btn sm" id="qrWaBtn" type="button">Use WhatsApp link for Phone 1</button>
+                  <button class="btn sm" id="qrUploadBtn" type="button">Upload custom QR image</button>
+                  <input type="file" id="qrFile" accept="image/*" hidden />
+                  <button class="btn sm" id="qrResetBtn" type="button">Reset to Reference QR</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Currency & Labels -->
+          <div class="tab-pane" id="tabText">
+            <div class="subcard">
+              <h3>Currency &amp; rate format</h3>
+              <div class="grid2">
+                <label class="f">
+                  <span>Currency symbol</span>
+                  <select id="currencySel">
+                    <option value="$">$ (USD)</option>
+                    <option value="AED ">AED</option>
+                    <option value="Rs ">Rs / PKR</option>
+                    <option value="SAR ">SAR</option>
+                    <option value="€">€ (EUR)</option>
+                    <option value="custom">Custom…</option>
+                    <option value="">None</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>Rate separator</span>
+                  <input type="text" id="inPriceSep" placeholder="  -" />
+                </label>
+              </div>
+              <label class="f" id="customCurWrap" style="display:none;">
+                <span>Custom currency prefix</span>
+                <input type="text" id="inCustomCur" placeholder="e.g. AFN " />
+              </label>
+            </div>
+
+            <div class="subcard">
+              <h3>Origin wording &amp; branding</h3>
+              <div class="grid2">
+                <label class="f">
+                  <span>Origin prefix</span>
+                  <input class="ur" type="text" id="inOriginPre" dir="auto" />
+                </label>
+                <label class="f">
+                  <span>Origin suffix</span>
+                  <input class="ur" type="text" id="inOriginSuf" dir="auto" />
+                </label>
+              </div>
+              <div class="chip-row" id="langPresets">
+                <button class="btn sm" type="button" data-pre="کرایہ از " data-suf=" تا">Urdu</button>
+                <button class="btn sm" type="button" data-pre="کرایه از " data-suf=" به">Dari / Farsi</button>
+                <button class="btn sm" type="button" data-pre="Freight from " data-suf=" to">English</button>
+                <button class="btn sm" type="button" data-pre="الشحن من " data-suf=" إلى">Arabic</button>
+              </div>
+              <div class="grid2" style="margin-top:12px;">
+                <label class="f">
+                  <span>Contact icon</span>
+                  <select id="contactIconSel">
+                    <option value="whatsapp">WhatsApp icon</option>
+                    <option value="phone">Phone handset icon</option>
+                    <option value="none">No icon</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>Company logo</span>
+                  <div class="chip-row" style="margin-top:0;">
+                    <button class="btn sm" id="logoUploadBtn" type="button">Upload logo</button>
+                    <button class="btn sm" id="logoClearBtn" type="button" style="display:none;">Remove</button>
+                    <input type="file" id="logoFile" accept="image/*" hidden />
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <h3>Validity badge</h3>
+              <label class="check-row">
+                <input type="checkbox" id="chkShowValid" />
+                <span>Show green validity badge</span>
+              </label>
+              <div class="grid2">
+                <label class="f">
+                  <span>Pick a date</span>
+                  <input type="date" id="inValidDate" />
+                </label>
+                <div class="f">
+                  <span style="display:block;font-size:0.83rem;font-weight:600;margin-bottom:5px;">Quick shortcuts</span>
+                  <div class="chip-row" id="dateQuickBtns" style="margin-top:0;">
+                    <button class="btn sm" type="button" data-days="7">+7d</button>
+                    <button class="btn sm" type="button" data-days="15">+15d</button>
+                    <button class="btn sm" type="button" data-days="30">+30d</button>
+                    <button class="btn sm" type="button" data-eom="1">Month end</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Firebase Sync -->
+          <div class="tab-pane" id="tabFirebase">
+            <div class="subcard">
+              <h3>Firebase Cloud Sync configuration</h3>
+              <label class="check-row">
+                <input type="checkbox" id="chkFbEnabled" />
+                <span>Enable Firebase Cloud Sync</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chkFbAuto" />
+                <span>Auto-sync changes in real time</span>
+              </label>
+
+              <div class="grid2" style="margin-top:8px;">
+                <label class="f">
+                  <span>Firebase Service</span>
+                  <select id="fbTypeSel">
+                    <option value="firestore">Cloud Firestore</option>
+                    <option value="rtdb">Realtime Database</option>
+                  </select>
+                </label>
+                <label class="f">
+                  <span>Sticker Room / Doc ID</span>
+                  <input type="text" id="inFbDocId" placeholder="azad-wattan-main" />
+                </label>
+              </div>
+
+              <label class="f">
+                <span>Collection / Path name</span>
+                <input type="text" id="inFbPath" placeholder="freight_stickers" />
+              </label>
+
+              <label class="f">
+                <span>Paste Firebase Web Config JSON (auto-fills fields below)</span>
+                <textarea id="inFbJson" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"...","appId":"..."}'></textarea>
+              </label>
+
+              <div class="grid2">
+                <label class="f">
+                  <span>apiKey</span>
+                  <input type="text" id="inFbApiKey" placeholder="AIza..." />
+                </label>
+                <label class="f">
+                  <span>projectId</span>
+                  <input type="text" id="inFbProjectId" placeholder="my-project-id" />
+                </label>
+              </div>
+              <div class="grid2">
+                <label class="f">
+                  <span>databaseURL (for Realtime DB)</span>
+                  <input type="text" id="inFbDbUrl" placeholder="https://my-project.firebaseio.com" />
+                </label>
+                <label class="f">
+                  <span>appId</span>
+                  <input type="text" id="inFbAppId" placeholder="1:12345:web:..." />
+                </label>
+              </div>
+
+              <div class="chip-row">
+                <button class="btn primary sm" id="fbConnectBtn" type="button">Save &amp; Connect</button>
+                <button class="btn sm" id="fbPushBtn" type="button">Push Local → Cloud</button>
+                <button class="btn sm" id="fbPullBtn" type="button">Pull Cloud → Local</button>
+                <button class="btn sm" id="fbDisconnectBtn" type="button">Disconnect</button>
+              </div>
+              <p id="fbStatusMsg"></p>
+              <p class="hint">Syncs sticker text, rates, colours, arrow style, and QR link across devices using your Firebase project.</p>
+            </div>
+          </div>
+
+          <!-- Tab 5: Templates & Export -->
+          <div class="tab-pane" id="tabExport">
+            <div class="subcard">
+              <h3>Saved templates</h3>
+              <div class="grid2">
+                <input type="text" id="inTplName" placeholder="Template name (e.g. 40ft SOC)" />
+                <button class="btn primary" id="saveTplBtn" type="button">Save template</button>
+              </div>
+              <div class="tpl-list" id="tplList"></div>
+              <div class="chip-row">
+                <button class="btn sm" id="exportJsonBtn" type="button">Export JSON</button>
+                <button class="btn sm" id="importJsonBtn" type="button">Import JSON</button>
+                <input type="file" id="importJsonFile" accept="application/json,.json" hidden />
+                <button class="btn sm" id="resetAllBtn" type="button">Reset defaults</button>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <h3>Extra export &amp; print options</h3>
+              <div class="chip-row" style="margin-top:0;">
+                <button class="btn sm" id="copyPngBtn" type="button">Copy PNG to clipboard</button>
+                <button class="btn sm" id="shareBtn" type="button">Share PNG</button>
+                <button class="btn sm" id="downloadSvgBtn" type="button">Download SVG</button>
+                <button class="btn sm" id="print4Btn" type="button">Print A4 Sheet (4-up)</button>
+                <button class="btn sm" id="print6Btn" type="button">Print A4 Sheet (6-up)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History & Saved Entries Modal -->
+    <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="historyTitle">🕒 History &amp; Saved Entries</h2>
+          <button class="btn sm" id="closeHistoryBtn" type="button">Done</button>
+        </div>
+
+        <div class="modal-tabs" id="historyFilterTabs">
+          <button class="tab-btn active" type="button" data-filter="all">All</button>
+          <button class="tab-btn" type="button" data-filter="saved">Saved Entries</button>
+          <button class="tab-btn" type="button" data-filter="export">Download History</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="subcard">
+            <h3>Save current sticker entry</h3>
+            <div class="grid2">
+              <input type="text" id="inEntryLabel" placeholder="Entry label (optional, e.g. Dubai 40ft Nov)" />
+              <button class="btn primary" id="modalSaveEntryBtn" type="button">Save Current Entry</button>
+            </div>
+          </div>
+
+          <div class="hist-toolbar">
+            <input type="text" id="inHistorySearch" placeholder="Search route, destination, company, date, phone…" />
+            <button class="btn sm" id="clearHistoryBtn" type="button">Clear unpinned</button>
+          </div>
+
+          <div class="hist-list" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="printSheet" aria-hidden="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+      (function () {
+        "use strict";
+        var SVGNS = "http://www.w3.org/2000/svg";
+        var NASTALIQ = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif";
+        var SANS = "'Archivo', Arial, sans-serif";
+        var STORAGE_KEY = "freight_sticker_maker_v3";
+        var TPL_STORAGE_KEY = "freight_sticker_maker_templates_v1";
+        var HISTORY_STORAGE_KEY = "freight_sticker_maker_history_v1";
+        var FB_CFG_KEY = "freight_sticker_maker_firebase_v1";
+
+        var WA_ICON_URI = "data:image/png;base64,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";
+
+        var PRESETS = [
+          { name: "Reference Beige", colors: { border: "#6a5e46", outer: "#e8dc38", inner: "#b8897b", bg: "#ded5c2", blue: "#2d309b", red: "#de155b", green: "#06a450", badgeText: "#fafa0e", ink: "#141414" } },
+          { name: "Classic Olive",   colors: { border: "#5a6b3f", outer: "#a9b83c", inner: "#5a6b3f", bg: "#d9dcc8", blue: "#27348b", red: "#d81159", green: "#1d9e4b", badgeText: "#ffe81a", ink: "#141414" } },
+          { name: "Ocean Navy",      colors: { border: "#1e3a5f", outer: "#4f81bd", inner: "#7b9ec9", bg: "#dde4ec", blue: "#1e3a5f", red: "#c62828", green: "#2e7d32", badgeText: "#ffffff", ink: "#101418" } },
+          { name: "Desert Maroon",   colors: { border: "#74342a", outer: "#c06c50", inner: "#b37b6c", bg: "#f0e2d4", blue: "#20507a", red: "#b03a2e", green: "#1e8449", badgeText: "#ffe81a", ink: "#1a1210" } },
+          { name: "Royal Teal",      colors: { border: "#0f5e5c", outer: "#2da6a0", inner: "#5c9e9b", bg: "#d8e8e2", blue: "#123f7b", red: "#d81b60", green: "#0f8a5f", badgeText: "#ffffff", ink: "#101614" } }
+        ];
+
+        var ARROW_STYLES = [
+          { id: "classic", label: "1 · Classic" },
+          { id: "chevron", label: "2 · Chevron" },
+          { id: "curve",   label: "3 · Curve" },
+          { id: "elbow",   label: "4 · Elbow" },
+          { id: "spine",   label: "5 · Spine" },
+          { id: "fan",     label: "6 · Fan" },
+          { id: "zigzag",  label: "7 · Zigzag" },
+          { id: "dotted",  label: "8 · Dotted" },
+          { id: "double",  label: "9 · Double" },
+          { id: "block",   label: "10 · Block" }
+        ];
+
+        function defaultState() {
+          return {
+            title: "کرایہ کانٹینر - 40 فٹ (SOC) تا 28 ٹن پوری",
+            route: "دبئی - جبل علی",
+            origin: "دبئی",
+            originPre: "کرایہ از ",
+            originSuf: " تا",
+            company: "آزاد وطن",
+            companyLogo: null,
+            currency: "$",
+            customCurrency: "",
+            priceSep: "  -",
+            phone1: "0320-8888688",
+            phone2: "0345-8888688",
+            contactIcon: "whatsapp",
+            showValid: true,
+            valid: "24-NOV-2026",
+            rows: [
+              { name: "نیمروز گمرک", price: "3500" },
+              { name: "ماہیرود (فراه)", price: "2650" },
+              { name: "اسلام قلعه", price: "3450" }
+            ],
+            colors: Object.assign({}, PRESETS[0].colors),
+            shape: "squircle",
+            stageBg: "check",
+            showPricePills: false,
+            arrowStyle: "classic",
+            qrStyle: "reference",
+            qrMode: "url",
+            countryCode: "92",
+            qrLink: "https://wa.me/923208888688",
+            qrWaMsg: "",
+            qrData: null,
+            qrCustom: false
+          };
+        }
+
+        function defaultFbConfig() {
+          return {
+            enabled: false,
+            autoSync: true,
+            type: "firestore",
+            docId: "azad-wattan-main",
+            path: "freight_stickers",
+            apiKey: "",
+            projectId: "",
+            databaseURL: "",
+            appId: "",
+            authDomain: ""
+          };
+        }
+
+        var state = defaultState();
+        var fbCfg = defaultFbConfig();
+        var lastPngUrl = null;
+
+        function $(id) { return document.getElementById(id); }
+        var svg = $("stickerSvg");
+        var statusEl = $("status");
+
+        function setStatus(msg, isErr) {
+          statusEl.textContent = msg || "";
+          statusEl.className = isErr ? "err" : "";
+        }
+
+        /* ---------- persistence & templates ---------- */
+
+        function saveState() {
+          try {
+            var toStore = Object.assign({}, state);
+            if (!toStore.qrCustom) toStore.qrData = null;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+          } catch (e) { /* storage full or private mode */ }
+          if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected && !fbRuntime.applyingRemote) {
+            scheduleFirebasePush();
+          }
+        }
+
+        function loadSavedState() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              var def = defaultState();
+              state = Object.assign({}, def, parsed);
+              state.colors = Object.assign({}, def.colors, parsed.colors || {});
+              if (!Array.isArray(state.rows) || !state.rows.length) state.rows = def.rows;
+            }
+          } catch (e) { /* ignore malformed storage */ }
+        }
+
+        function loadTemplates() {
+          try {
+            var arr = JSON.parse(localStorage.getItem(TPL_STORAGE_KEY) || "[]");
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+
+        function saveTemplates(arr) {
+          try {
+            localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(arr));
+          } catch (e) {
+            setStatus("Could not save templates (browser storage may be full).", true);
+          }
+        }
+
+        function renderTemplatesList() {
+          var box = $("tplList");
+          box.innerHTML = "";
+          var list = loadTemplates();
+          list.forEach(function (tpl, idx) {
+            var item = document.createElement("div");
+            item.className = "tpl-item";
+            var title = document.createElement("span");
+            title.textContent = tpl.name;
+            var btns = document.createElement("div");
+            btns.className = "btns";
+
+            var loadB = document.createElement("button");
+            loadB.type = "button"; loadB.className = "btn sm"; loadB.textContent = "Load";
+            loadB.addEventListener("click", function () {
+              applyLoadedState(tpl.data);
+              setStatus("Loaded template \"" + tpl.name + "\".");
+            });
+
+            var delB = document.createElement("button");
+            delB.type = "button"; delB.className = "icon-btn danger"; delB.textContent = "×";
+            delB.title = "Delete template";
+            delB.addEventListener("click", function () {
+              var next = loadTemplates();
+              next.splice(idx, 1);
+              saveTemplates(next);
+              renderTemplatesList();
+            });
+
+            btns.appendChild(loadB);
+            btns.appendChild(delB);
+            item.appendChild(title);
+            item.appendChild(btns);
+            box.appendChild(item);
+          });
+        }
+
+        function applyLoadedState(obj, skipCloudPush) {
+          var def = defaultState();
+          state = Object.assign({}, def, obj || {});
+          state.colors = Object.assign({}, def.colors, (obj && obj.colors) || {});
+          if (!Array.isArray(state.rows) || !state.rows.length) state.rows = def.rows;
+          syncAllInputs();
+          renderAll();
+          if (!skipCloudPush) {
+            saveState();
+          } else {
+            try {
+              var toStore = Object.assign({}, state);
+              if (!toStore.qrCustom) toStore.qrData = null;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+            } catch (e) {}
+          }
+        }
+
+        /* ---------- SVG alignment helpers ---------- */
+
+        function alignRightFit(el, rightX, maxW) {
+          try {
+            el.removeAttribute("transform");
+            var b = el.getBBox();
+            if (!b.width) return null;
+            var s = b.width > maxW ? maxW / b.width : 1;
+            var tx = rightX - s * (b.x + b.width);
+            el.setAttribute("transform", "translate(" + tx + ",0) scale(" + s + ",1)");
+            return tx + s * b.x;
+          } catch (e) { return null; }
+        }
+
+        function alignCenterFit(el, cx, maxW) {
+          try {
+            el.removeAttribute("transform");
+            var b = el.getBBox();
+            if (!b.width) return b;
+            var s = maxW && b.width > maxW ? maxW / b.width : 1;
+            var tx = cx - s * (b.x + b.width / 2);
+            el.setAttribute("transform", "translate(" + tx + ",0) scale(" + s + ",1)");
+            return { width: b.width * s, x: tx + s * b.x };
+          } catch (e) { return null; }
+        }
+
+        function fixAlignments() {
+          var titleLeft = alignRightFit($("tTitle"), 900, 648);
+          if (titleLeft !== null) {
+            var rule = $("titleRule");
+            var rx = Math.max(248, titleLeft);
+            rule.setAttribute("x", String(rx));
+            rule.setAttribute("width", String(900 - rx));
+          }
+          alignCenterFit($("tRoute"), 548, 630);
+          alignRightFit($("tOrigin"), 930, 315);
+
+          /* Company name + optional logo centered on x=500 */
+          var logoEl = $("companyLogoImg");
+          var compEl = $("tCompany");
+          var compInfo;
+          if (state.companyLogo) {
+            logoEl.style.display = "inline";
+            logoEl.setAttribute("href", state.companyLogo);
+            compInfo = alignCenterFit(compEl, 500, 620);
+            if (compInfo) {
+              var gap = 18;
+              var logoW = 76;
+              var totalW = logoW + gap + compInfo.width;
+              var startX = 500 - totalW / 2;
+              logoEl.setAttribute("x", String(Math.round(startX)));
+              alignCenterFit(compEl, startX + logoW + gap + compInfo.width / 2, 620);
+              compInfo.width = totalW;
+            }
+          } else {
+            logoEl.style.display = "none";
+            compInfo = alignCenterFit(compEl, 500, 720);
+          }
+
+          try {
+            var cw = Math.max(120, Math.min(((compInfo && compInfo.width) || 268) * 0.9, 580));
+            $("compRule").setAttribute("x", String(500 - cw / 2));
+            $("compRule").setAttribute("width", String(cw));
+
+            var p1 = $("tPhone1");
+            var p2 = $("tPhone2");
+            var hasP2 = Boolean(String(state.phone2 || "").trim());
+            p1.setAttribute("y", hasP2 ? "834" : "856");
+            p2.style.display = hasP2 ? "inline" : "none";
+
+            var pw = Math.max(p1.getBBox().width, hasP2 ? p2.getBBox().width : 0);
+            var iconMode = state.contactIcon || "whatsapp";
+            var showIcon = iconMode !== "none";
+            var iconW = showIcon ? 44 : 0;
+            var iconGap = showIcon ? 14 : 0;
+            var blockW = iconW + iconGap + pw;
+            var x0 = Math.round(500 - Math.min(blockW, 660) / 2);
+
+            $("waImg").style.display = iconMode === "whatsapp" ? "inline" : "none";
+            $("phoneSvgIcon").style.display = iconMode === "phone" ? "inline" : "none";
+            $("waImg").setAttribute("x", String(x0));
+            $("phoneSvgIcon").setAttribute("transform", "translate(" + x0 + ", 822)");
+
+            var textX = x0 + iconW + iconGap;
+            p1.setAttribute("x", String(textX));
+            p2.setAttribute("x", String(textX));
+          } catch (e) { /* not laid out yet */ }
+
+          $("badgeG").style.display = state.showValid ? "inline" : "none";
+          if (state.showValid) {
+            try {
+              var vb = $("tValid").getBBox();
+              var bw = Math.max(320, Math.min(vb.width + 32, 520));
+              $("badgeRect").setAttribute("x", String(500 - bw / 2));
+              $("badgeRect").setAttribute("width", String(bw));
+              alignCenterFit($("tValid"), 500, bw - 24);
+            } catch (e) {
+              alignCenterFit($("tValid"), 500, 340);
+            }
+          }
+        }
+
+        /* ---------- sticker rendering ---------- */
+
+        function rowLayoutMetrics() {
+          var n = state.rows.length;
+          var spacing = n <= 3 ? 94 : (n === 4 ? 75 : (n === 5 ? 61 : (n === 6 ? 51 : 43)));
+          var midY = 500;
+          var first = midY - ((n - 1) * spacing) / 2;
+          var centers = [];
+          for (var i = 0; i < n; i++) centers.push(first + i * spacing);
+          var pillH = n <= 3 ? 54 : (n === 4 ? 46 : (n === 5 ? 40 : 34));
+          var priceSize = n <= 3 ? 42 : (n === 4 ? 37 : (n === 5 ? 33 : 28));
+          var nameSize = n <= 3 ? 45 : (n === 4 ? 39 : (n === 5 ? 34 : 29));
+          return { centers: centers, pillH: pillH, priceSize: priceSize, nameSize: nameSize };
+        }
+
+        function activeCurrencyPrefix() {
+          if (state.currency === "custom") return state.customCurrency || "";
+          return state.currency || "";
+        }
+
+        function renderRows() {
+          var g = $("rowsG");
+          while (g.firstChild) g.removeChild(g.firstChild);
+          var m = rowLayoutMetrics();
+          var curPrefix = activeCurrencyPrefix();
+          var sep = state.priceSep !== undefined ? state.priceSep : "  -";
+
+          state.rows.forEach(function (row, i) {
+            var cy = m.centers[i];
+            var pill = null;
+            if (state.showPricePills) {
+              pill = document.createElementNS(SVGNS, "rect");
+              pill.setAttribute("rx", String(Math.round(m.pillH * 0.3)));
+              pill.setAttribute("fill", "#ffffff");
+              pill.setAttribute("fill-opacity", "0.52");
+              pill.setAttribute("stroke", state.colors.border);
+              pill.setAttribute("stroke-opacity", "0.35");
+              pill.setAttribute("stroke-width", "2");
+              g.appendChild(pill);
+            }
+
+            var price = document.createElementNS(SVGNS, "text");
+            price.setAttribute("x", "58");
+            price.setAttribute("y", String(cy + Math.round(m.priceSize * 0.34)));
+            price.setAttribute("font-family", SANS);
+            price.setAttribute("font-size", String(m.priceSize));
+            price.setAttribute("font-weight", "700");
+            price.setAttribute("fill", state.colors.ink);
+            price.textContent = curPrefix + row.price + sep;
+            g.appendChild(price);
+
+            var priceRight = 210;
+            try {
+              var pb = price.getBBox();
+              priceRight = pb.x + pb.width;
+              if (pill) {
+                pill.setAttribute("x", String(pb.x - 12));
+                pill.setAttribute("y", String(cy - m.pillH / 2));
+                pill.setAttribute("width", String(pb.width + 24));
+                pill.setAttribute("height", String(m.pillH));
+              }
+            } catch (e) { /* estimate */ }
+
+            var name = document.createElementNS(SVGNS, "text");
+            name.setAttribute("x", "0");
+            name.setAttribute("y", String(cy + Math.round(m.nameSize * 0.37)));
+            name.setAttribute("text-anchor", "start");
+            name.setAttribute("direction", "rtl");
+            name.setAttribute("font-family", NASTALIQ);
+            name.setAttribute("font-size", String(m.nameSize));
+            name.setAttribute("fill", state.colors.ink);
+            name.textContent = row.name;
+            g.appendChild(name);
+            alignRightFit(name, 382, Math.max(70, 382 - priceRight - 14));
+          });
+          renderArrows(m.centers);
+        }
+
+        function drawArrowsInto(g, centers, style, ink, scaleFactor) {
+          while (g.firstChild) g.removeChild(g.firstChild);
+          if (!centers.length) return;
+          var midY = (centers[0] + centers[centers.length - 1]) / 2;
+          var k = scaleFactor || 1;
+
+          function path(d, w, dash) {
+            var p = document.createElementNS(SVGNS, "path");
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", ink);
+            p.setAttribute("stroke-width", String(w * k));
+            p.setAttribute("stroke-linecap", "round");
+            p.setAttribute("stroke-linejoin", "round");
+            if (dash) p.setAttribute("stroke-dasharray", dash);
+            g.appendChild(p);
+          }
+          function poly(pts) {
+            var p = document.createElementNS(SVGNS, "polygon");
+            p.setAttribute("points", pts);
+            p.setAttribute("fill", ink);
+            g.appendChild(p);
+          }
+          function rect(x, y, w, h) {
+            var r = document.createElementNS(SVGNS, "rect");
+            r.setAttribute("x", String(x)); r.setAttribute("y", String(y));
+            r.setAttribute("width", String(w)); r.setAttribute("height", String(h));
+            r.setAttribute("fill", ink);
+            g.appendChild(r);
+          }
+          function circ(cx, cy, r) {
+            var c = document.createElementNS(SVGNS, "circle");
+            c.setAttribute("cx", String(cx)); c.setAttribute("cy", String(cy)); c.setAttribute("r", String(r));
+            c.setAttribute("fill", ink);
+            g.appendChild(c);
+          }
+          function head(cy, kind) {
+            var dy1 = Math.round(30 * k), dy2 = Math.round(13 * k);
+            var dyS = Math.round(19 * k), dyT = Math.round(28 * k);
+            if (kind === "chevron") {
+              poly("394," + cy + " 450," + (cy - dy1) + " 450," + (cy - dy2) + " 424," + cy + " 450," + (cy + dy2) + " 450," + (cy + dy1));
+            } else if (kind === "small") {
+              poly("400," + cy + " 448," + (cy - dyS) + " 448," + (cy + dyS));
+            } else {
+              poly("394," + cy + " 452," + (cy - dyT) + " 452," + (cy + dyT));
+            }
+          }
+          function squares() { rect(570, midY - 8, 16, 16); rect(598, midY - 8, 16, 16); }
+          function dots() { circ(576, midY, 8.5); circ(602, midY, 8.5); }
+          function angled(cy, w, dash) {
+            if (Math.abs(cy - midY) < 1) return;
+            path("M448 " + cy + " L494 " + cy + " L548 " + midY, w, dash);
+          }
+
+          if (style === "block") {
+            var bh = Math.round(11 * k);
+            rect(546, centers[0] - bh, 15, (centers[centers.length - 1] - centers[0]) + bh * 2);
+            centers.forEach(function (cy) {
+              var ht = Math.round(25 * k);
+              poly("390," + cy + " 448," + (cy - ht) + " 448," + (cy - bh) + " 546," + (cy - bh) + " 546," + (cy + bh) + " 448," + (cy + bh) + " 448," + (cy + ht));
+            });
+            rect(546, midY - bh, 54, bh * 2);
+            poly("600," + (midY - 15) + " 620," + midY + " 600," + (midY + 15));
+          } else if (style === "spine") {
+            path("M524 " + centers[0] + " L524 " + centers[centers.length - 1], 13);
+            path("M448 " + midY + " L580 " + midY, 13);
+            centers.forEach(function (cy) {
+              head(cy, "small");
+              if (Math.abs(cy - midY) >= 1) path("M448 " + cy + " L524 " + cy, 13);
+            });
+            poly("580," + (midY - 14) + " 606," + midY + " 580," + (midY + 14));
+          } else if (style === "curve") {
+            path("M448 " + midY + " L556 " + midY, 14);
+            centers.forEach(function (cy) {
+              head(cy, "small");
+              if (Math.abs(cy - midY) >= 1) path("M450 " + cy + " C 505 " + cy + ", 500 " + midY + ", 552 " + midY, 14);
+            });
+            dots();
+          } else if (style === "elbow") {
+            path("M448 " + midY + " L556 " + midY, 16);
+            centers.forEach(function (cy) {
+              head(cy, "tri");
+              if (Math.abs(cy - midY) >= 1) path("M448 " + cy + " L498 " + cy + " Q 538 " + cy + " 538 " + midY, 16);
+            });
+            squares();
+          } else if (style === "fan") {
+            path("M448 " + midY + " L556 " + midY, 15);
+            centers.forEach(function (cy) {
+              head(cy, "tri");
+              if (Math.abs(cy - midY) >= 1) path("M448 " + cy + " L552 " + midY, 15);
+            });
+            squares();
+          } else if (style === "zigzag") {
+            path("M448 " + midY + " L556 " + midY, 15);
+            centers.forEach(function (cy) {
+              head(cy, "chevron");
+              if (Math.abs(cy - midY) >= 1) path("M448 " + cy + " L484 " + cy + " L518 " + midY + " L552 " + midY, 15);
+            });
+            dots();
+          } else if (style === "dotted") {
+            centers.forEach(function (cy) { head(cy, "tri"); angled(cy, 15, "0.1 17"); });
+            path("M448 " + midY + " L556 " + midY, 15, "0.1 17");
+            dots();
+          } else if (style === "double") {
+            centers.forEach(function (cy) {
+              head(cy, "tri");
+              if (Math.abs(cy - midY) >= 1) {
+                path("M448 " + (cy - 7) + " L494 " + (cy - 7) + " L548 " + (midY - 7), 6.5);
+                path("M448 " + (cy + 7) + " L494 " + (cy + 7) + " L548 " + (midY + 7), 6.5);
+              }
+            });
+            path("M448 " + (midY - 7) + " L556 " + (midY - 7), 6.5);
+            path("M448 " + (midY + 7) + " L556 " + (midY + 7), 6.5);
+            circ(580, midY, 9);
+          } else if (style === "chevron") {
+            path("M448 " + midY + " L548 " + midY, 15);
+            centers.forEach(function (cy) { head(cy, "chevron"); angled(cy, 15); });
+            poly("560," + (midY - 15) + " 582," + midY + " 560," + (midY + 15));
+            poly("590," + (midY - 15) + " 612," + midY + " 590," + (midY + 15));
+          } else { /* classic */
+            path("M448 " + midY + " L556 " + midY, 17);
+            centers.forEach(function (cy) { head(cy, "tri"); angled(cy, 17); });
+            squares();
+          }
+          return midY;
+        }
+
+        function renderArrows(centers) {
+          var scale = centers.length >= 6 ? 0.72 : (centers.length >= 4 ? 0.85 : 1);
+          var midY = drawArrowsInto($("arrowsG"), centers, state.arrowStyle || "classic", state.colors.ink, scale);
+          if (midY !== undefined) $("tOrigin").setAttribute("y", String(midY + 15));
+        }
+
+        function renderShape() {
+          var shape = state.shape || "squircle";
+          var rOuter = shape === "square" ? 28 : (shape === "rounded" ? 184 : 222);
+          var rMain  = shape === "square" ? 20 : (shape === "rounded" ? 170 : 208);
+          var rPin   = shape === "square" ? 12 : (shape === "rounded" ? 154 : 192);
+          $("outerRing").setAttribute("rx", String(rOuter));
+          $("shadowRect").setAttribute("rx", String(rMain));
+          $("bgRect").setAttribute("rx", String(rMain));
+          $("pinRect").setAttribute("rx", String(rPin));
+        }
+
+        function renderOrigin() {
+          var t = $("tOrigin");
+          while (t.firstChild) t.removeChild(t.firstChild);
+          var a = document.createElementNS(SVGNS, "tspan");
+          a.textContent = state.originPre !== undefined ? state.originPre : "کرایہ از ";
+          var b = document.createElementNS(SVGNS, "tspan");
+          b.setAttribute("fill", state.colors.blue);
+          b.setAttribute("font-weight", "700");
+          b.setAttribute("font-size", "48");
+          b.textContent = state.origin;
+          var c = document.createElementNS(SVGNS, "tspan");
+          c.textContent = state.originSuf !== undefined ? state.originSuf : " تا";
+          t.appendChild(a); t.appendChild(b); t.appendChild(c);
+          t.setAttribute("fill", state.colors.ink);
+        }
+
+        function shade(hex, amt) {
+          var n = parseInt(String(hex).slice(1), 16);
+          if (isNaN(n)) return hex;
+          function f(c) { return amt >= 0 ? Math.round(c + (255 - c) * amt) : Math.round(c * (1 + amt)); }
+          var r = f((n >> 16) & 255), g = f((n >> 8) & 255), b = f(n & 255);
+          return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function renderColors() {
+          $("bgStop1").setAttribute("stop-color", shade(state.colors.bg, 0.08));
+          $("bgStop2").setAttribute("stop-color", shade(state.colors.bg, -0.02));
+          $("outerRing").setAttribute("stroke", state.colors.outer || "#e8dc38");
+          $("bgRect").setAttribute("stroke", state.colors.border);
+          $("pinRect").setAttribute("stroke", state.colors.inner || "#b8897b");
+          $("tTitle").setAttribute("fill", state.colors.blue);
+          $("titleRule").setAttribute("fill", state.colors.green);
+          $("tRoute").setAttribute("fill", state.colors.red);
+          $("tCompany").setAttribute("fill", state.colors.ink);
+          $("compRule").setAttribute("fill", state.colors.green);
+          $("tPhone1").setAttribute("fill", state.colors.ink);
+          $("tPhone2").setAttribute("fill", state.colors.ink);
+          $("badgeRect").setAttribute("fill", state.colors.green);
+          $("tValid").setAttribute("fill", state.colors.badgeText || "#fafa0e");
+          var phoneBg = $("phoneSvgIcon").querySelector("rect");
+          if (phoneBg) phoneBg.setAttribute("fill", state.colors.green);
+          renderRows();
+          renderOrigin();
+          fixAlignments();
+        }
+
+        function renderText() {
+          $("tTitle").textContent = state.title;
+          $("tRoute").textContent = state.route;
+          $("tCompany").textContent = state.company;
+          $("tPhone1").textContent = state.phone1;
+          $("tPhone2").textContent = state.phone2;
+          $("tValid").textContent = "VALID TILL : " + state.valid;
+          renderOrigin();
+          renderRows();
+          fixAlignments();
+        }
+
+        function renderStageBg() {
+          var st = $("stickerStage");
+          st.classList.remove("bg-white", "bg-dark", "bg-kraft");
+          if (state.stageBg && state.stageBg !== "check") st.classList.add(state.stageBg);
+        }
+
+        function renderAll() {
+          renderShape();
+          renderStageBg();
+          renderText();
+          renderColors();
+          renderRowsForm();
+          updateQrFromState();
+        }
+
+        /* ---------- Reference-Style QR Renderer ---------- */
+
+        function setQr(dataUrl) {
+          state.qrData = dataUrl;
+          $("qrImg").setAttribute("href", dataUrl);
+          $("qrThumb").src = dataUrl;
+        }
+
+        function drawStar(ctx, cx, cy, outerR, innerR, points) {
+          ctx.beginPath();
+          for (var i = 0; i < points * 2; i++) {
+            var r = i % 2 === 0 ? outerR : innerR;
+            var ang = (Math.PI * i) / points - Math.PI / 2;
+            var x = cx + Math.cos(ang) * r;
+            var y = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        function isFinderZone(r, c, n) {
+          if (r < 7 && c < 7) return true;
+          if (r < 7 && c >= n - 7) return true;
+          if (r >= n - 7 && c < 7) return true;
+          return false;
+        }
+
+        function generateQr(text) {
+          if (typeof qrcode === "undefined" || !text) return false;
+          try {
+            var refMode = (state.qrStyle || "reference") === "reference";
+            var qr = qrcode(0, refMode ? "H" : "M");
+            qr.addData(text);
+            qr.make();
+            var n = qr.getModuleCount();
+            var size = 640;
+            var cv = document.createElement("canvas");
+            cv.width = size; cv.height = size;
+            var ctx = cv.getContext("2d");
+
+            if (!refMode) {
+              var margin = 2, total = n + margin * 2, cell = size / total;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, size, size);
+              ctx.fillStyle = "#000000";
+              for (var r = 0; r < n; r++) {
+                for (var c = 0; c < n; c++) {
+                  if (qr.isDark(r, c)) {
+                    ctx.fillRect(Math.floor((c + margin) * cell), Math.floor((r + margin) * cell), Math.ceil(cell), Math.ceil(cell));
+                  }
+                }
+              }
+              setQr(cv.toDataURL("image/png"));
+              return true;
+            }
+
+            /* Exact reference QR look: black frame -> white border -> soft green-to-coral gradient -> dotted modules + circular eyes with blue star + center navy 'A' emblem */
+            var frameW = 14;
+            var whitePad = 28;
+            ctx.fillStyle = "#141414";
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(frameW, frameW, size - frameW * 2, size - frameW * 2);
+
+            var gx = whitePad, gy = whitePad, gw = size - whitePad * 2;
+            var grad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gw * 0.35);
+            grad.addColorStop(0, "#b8e2ba");
+            grad.addColorStop(0.35, "#dce2bd");
+            grad.addColorStop(0.68, "#e69f84");
+            grad.addColorStop(1, "#e16655");
+            ctx.fillStyle = grad;
+            ctx.fillRect(gx, gy, gw, gw);
+
+            var modPad = 14;
+            var area = gw - modPad * 2;
+            var cell = area / n;
+            var ox = gx + modPad;
+            var oy = gy + modPad;
+
+            /* Clear center circle zone for emblem */
+            var centerX = size / 2;
+            var centerY = size / 2;
+            var logoClearR = gw * 0.165;
+
+            /* Data modules (black circular dots) */
+            ctx.fillStyle = "#111111";
+            for (var r = 0; r < n; r++) {
+              for (var c = 0; c < n; c++) {
+                if (isFinderZone(r, c, n)) continue;
+                var mx = ox + (c + 0.5) * cell;
+                var my = oy + (r + 0.5) * cell;
+                var dist = Math.hypot(mx - centerX, my - centerY);
+                if (dist < logoClearR + cell * 0.7) continue;
+                if (qr.isDark(r, c)) {
+                  ctx.beginPath();
+                  ctx.arc(mx, my, cell * 0.43, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+
+            /* 3 Circular finder eyes with blue center dot/star */
+            var eyes = [
+              { r: 3.5, c: 3.5 },
+              { r: 3.5, c: n - 3.5 },
+              { r: n - 3.5, c: 3.5 }
+            ];
+            eyes.forEach(function (eye) {
+              var ex = ox + eye.c * cell;
+              var ey = oy + eye.r * cell;
+              /* Outer black ring */
+              ctx.beginPath();
+              ctx.arc(ex, ey, cell * 3.15, 0, Math.PI * 2);
+              ctx.lineWidth = cell * 0.92;
+              ctx.strokeStyle = "#111111";
+              ctx.stroke();
+
+              /* Inner black ring */
+              ctx.beginPath();
+              ctx.arc(ex, ey, cell * 1.45, 0, Math.PI * 2);
+              ctx.lineWidth = cell * 0.78;
+              ctx.strokeStyle = "#111111";
+              ctx.stroke();
+
+              /* Blue star center */
+              ctx.fillStyle = "#3565b8";
+              drawStar(ctx, ex, ey, cell * 0.95, cell * 0.48, 5);
+            });
+
+            /* Center circular emblem (white halo -> dark navy disc -> white inner ring -> stylized 'A') */
+            var emblemR = gw * 0.145;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, emblemR + 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, emblemR, 0, Math.PI * 2);
+            ctx.fillStyle = "#162d66";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, emblemR * 0.82, 0, Math.PI * 2);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#e6ecf7";
+            ctx.stroke();
+
+            /* Stylized white/silver 'A' arch inside emblem */
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            var er = emblemR * 0.56;
+            ctx.strokeStyle = "#ffffff";
+            ctx.fillStyle = "#ffffff";
+            ctx.lineWidth = 6.5;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(-er * 0.62, er * 0.78);
+            ctx.lineTo(0, -er * 0.85);
+            ctx.lineTo(er * 0.62, er * 0.78);
+            ctx.stroke();
+            /* Inner arch crossbar */
+            ctx.beginPath();
+            ctx.moveTo(-er * 0.42, er * 0.25);
+            ctx.quadraticCurveTo(0, -er * 0.15, er * 0.42, er * 0.25);
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            ctx.restore();
+
+            setQr(cv.toDataURL("image/png"));
+            return true;
+          } catch (e) { return false; }
+        }
+
+        function formattedPhoneForLink() {
+          var d = String(state.phone1 || "").replace(/\D/g, "");
+          if (!d) return "";
+          var cc = state.countryCode || "";
+          if (cc && d.charAt(0) === "0") d = cc + d.slice(1);
+          return d;
+        }
+
+        function updateQrFromMode() {
+          var mode = state.qrMode || "url";
+          if (mode === "whatsapp") {
+            var d = formattedPhoneForLink();
+            if (!d) { setStatus("Add Phone 1 first to generate a WhatsApp QR.", true); return; }
+            var link = "https://wa.me/" + d;
+            if (String(state.qrWaMsg || "").trim()) {
+              link += "?text=" + encodeURIComponent(state.qrWaMsg.trim());
+            }
+            state.qrLink = link;
+            $("inQrLink").value = link;
+          } else if (mode === "tel") {
+            var dt = formattedPhoneForLink();
+            if (!dt) { setStatus("Add Phone 1 first to generate a call QR.", true); return; }
+            state.qrLink = "tel:+" + dt;
+            $("inQrLink").value = state.qrLink;
+          }
+          state.qrCustom = false;
+          if (state.qrLink && generateQr(state.qrLink)) {
+            saveState();
+          }
+        }
+
+        function updateQrFromState() {
+          if (state.qrCustom && state.qrData) {
+            setQr(state.qrData);
+          } else if (state.qrLink && generateQr(state.qrLink)) {
+            /* generated */
+          }
+        }
+
+        /* ---------- Form bindings ---------- */
+
+        function bindText(id, key, after) {
+          var el = $(id);
+          el.addEventListener("input", function () {
+            state[key] = el.value;
+            renderText();
+            saveState();
+            if (after) after();
+          });
+        }
+        bindText("inTitle", "title");
+        bindText("inRoute", "route");
+        bindText("inOrigin", "origin");
+        bindText("inOriginPre", "originPre");
+        bindText("inOriginSuf", "originSuf");
+        bindText("inCompany", "company");
+        bindText("inPhone1", "phone1", function () {
+          if (state.qrMode !== "url" && !state.qrCustom) updateQrFromMode();
+        });
+        bindText("inPhone2", "phone2");
+        bindText("inValid", "valid");
+        bindText("inCustomCur", "customCurrency");
+        bindText("inPriceSep", "priceSep");
+
+        function renderRowsForm() {
+          var box = $("rowsForm");
+          box.innerHTML = "";
+          state.rows.forEach(function (row, i) {
+            var line = document.createElement("div");
+            line.className = "rowline";
+
+            var nameWrap = document.createElement("label");
+            var ns = document.createElement("span");
+            ns.textContent = "Destination " + (i + 1) + " (Urdu)";
+            var nameIn = document.createElement("input");
+            nameIn.type = "text"; nameIn.className = "ur";
+            nameIn.dir = "rtl"; nameIn.lang = "ur"; nameIn.value = row.name;
+            nameIn.addEventListener("input", function () { state.rows[i].name = nameIn.value; renderRows(); saveState(); });
+            nameWrap.appendChild(ns); nameWrap.appendChild(nameIn);
+
+            var priceWrap = document.createElement("label");
+            var ps = document.createElement("span");
+            ps.textContent = "Freight $";
+            var priceIn = document.createElement("input");
+            priceIn.type = "text"; priceIn.inputMode = "numeric"; priceIn.value = row.price;
+            priceIn.addEventListener("input", function () { state.rows[i].price = priceIn.value; renderRows(); saveState(); });
+            priceWrap.appendChild(ps); priceWrap.appendChild(priceIn);
+
+            var acts = document.createElement("div");
+            acts.className = "row-acts";
+
+            var up = document.createElement("button");
+            up.type = "button"; up.className = "icon-btn"; up.textContent = "↑";
+            up.title = "Move up"; up.disabled = i === 0;
+            up.addEventListener("click", function () {
+              var t = state.rows[i - 1]; state.rows[i - 1] = state.rows[i]; state.rows[i] = t;
+              renderRowsForm(); renderRows(); saveState();
+            });
+
+            var dn = document.createElement("button");
+            dn.type = "button"; dn.className = "icon-btn"; dn.textContent = "↓";
+            dn.title = "Move down"; dn.disabled = i === state.rows.length - 1;
+            dn.addEventListener("click", function () {
+              var t = state.rows[i + 1]; state.rows[i + 1] = state.rows[i]; state.rows[i] = t;
+              renderRowsForm(); renderRows(); saveState();
+            });
+
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "icon-btn danger"; del.textContent = "×";
+            del.title = "Remove destination";
+            del.setAttribute("aria-label", "Remove destination " + (i + 1));
+            del.disabled = state.rows.length <= 1;
+            del.addEventListener("click", function () {
+              state.rows.splice(i, 1);
+              renderRowsForm(); renderRows(); saveState();
+            });
+
+            acts.appendChild(up); acts.appendChild(dn); acts.appendChild(del);
+            line.appendChild(nameWrap); line.appendChild(priceWrap); line.appendChild(acts);
+            box.appendChild(line);
+          });
+          $("addRowBtn").disabled = state.rows.length >= 7;
+        }
+
+        $("addRowBtn").addEventListener("click", function () {
+          if (state.rows.length >= 7) return;
+          state.rows.push({ name: "", price: "" });
+          renderRowsForm(); renderRows(); saveState();
+        });
+
+        /* ---------- Settings Modal & Controls ---------- */
+
+        function openModal() { $("settingsModal").classList.add("open"); }
+        function closeModal() { $("settingsModal").classList.remove("open"); }
+        $("openSettingsBtn").addEventListener("click", openModal);
+        $("closeSettingsBtn").addEventListener("click", closeModal);
+        $("settingsModal").addEventListener("click", function (ev) {
+          if (ev.target === $("settingsModal")) closeModal();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && $("settingsModal").classList.contains("open")) closeModal();
+        });
+
+        $("settingsTabs").addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".tab-btn");
+          if (!btn) return;
+          var targetId = btn.getAttribute("data-tab");
+          Array.prototype.forEach.call($("settingsTabs").querySelectorAll(".tab-btn"), function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          Array.prototype.forEach.call(document.querySelectorAll(".tab-pane"), function (p) {
+            p.classList.toggle("active", p.id === targetId);
+          });
+        });
+
+        /* Visual arrow picker */
+        function renderArrowGrid() {
+          var grid = $("arrowGrid");
+          grid.innerHTML = "";
+          ARROW_STYLES.forEach(function (st) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "arrow-opt" + (state.arrowStyle === st.id ? " active" : "");
+            var thumbSvg = document.createElementNS(SVGNS, "svg");
+            thumbSvg.setAttribute("viewBox", "385 400 245 216");
+            var g = document.createElementNS(SVGNS, "g");
+            thumbSvg.appendChild(g);
+            drawArrowsInto(g, [440, 508, 576], st.id, "currentColor", 1);
+            var lbl = document.createElement("span");
+            lbl.textContent = st.label;
+            btn.appendChild(thumbSvg); btn.appendChild(lbl);
+            btn.addEventListener("click", function () {
+              state.arrowStyle = st.id;
+              renderArrowGrid();
+              renderRows();
+              saveState();
+            });
+            grid.appendChild(btn);
+          });
+        }
+
+        /* Colours & presets */
+        var colorInputs = {
+          border: $("cBorder"), outer: $("cOuter"), inner: $("cInner"),
+          bg: $("cBg"), blue: $("cBlue"), red: $("cRed"),
+          green: $("cGreen"), badgeText: $("cBadgeText"), ink: $("cInk")
+        };
+        Object.keys(colorInputs).forEach(function (key) {
+          colorInputs[key].addEventListener("input", function () {
+            state.colors[key] = colorInputs[key].value;
+            renderColors();
+            saveState();
+          });
+        });
+
+        function syncColorInputs() {
+          Object.keys(colorInputs).forEach(function (k) {
+            colorInputs[k].value = state.colors[k] || "#000000";
+          });
+        }
+
+        var presetsBox = $("presets");
+        PRESETS.forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "preset";
+          var sw = document.createElement("span");
+          sw.className = "sw";
+          sw.style.background = "linear-gradient(135deg, " + p.colors.border + " 0 55%, " + p.colors.bg + " 55% 100%)";
+          b.appendChild(sw);
+          b.appendChild(document.createTextNode(p.name));
+          b.addEventListener("click", function () {
+            state.colors = Object.assign({}, p.colors);
+            syncColorInputs();
+            renderColors();
+            saveState();
+          });
+          presetsBox.appendChild(b);
+        });
+
+        $("shapeSel").addEventListener("change", function () {
+          state.shape = $("shapeSel").value;
+          renderShape();
+          saveState();
+        });
+        $("stageBgSel").addEventListener("change", function () {
+          state.stageBg = $("stageBgSel").value;
+          renderStageBg();
+          saveState();
+        });
+        $("chkPricePills").addEventListener("change", function () {
+          state.showPricePills = $("chkPricePills").checked;
+          renderRows();
+          saveState();
+        });
+
+        /* QR Controls */
+        $("qrStyleSel").addEventListener("change", function () {
+          state.qrStyle = $("qrStyleSel").value;
+          state.qrCustom = false;
+          if (state.qrLink) generateQr(state.qrLink);
+          saveState();
+        });
+        $("qrModeSel").addEventListener("change", function () {
+          state.qrMode = $("qrModeSel").value;
+          updateQrFromMode();
+          saveState();
+        });
+        $("countryCodeSel").addEventListener("change", function () {
+          state.countryCode = $("countryCodeSel").value;
+          if (state.qrMode !== "url") updateQrFromMode();
+          saveState();
+        });
+        $("inQrWaMsg").addEventListener("input", function () {
+          state.qrWaMsg = $("inQrWaMsg").value;
+          if (state.qrMode === "whatsapp") updateQrFromMode();
+          saveState();
+        });
+        $("inQrLink").addEventListener("input", function () {
+          state.qrMode = "url";
+          $("qrModeSel").value = "url";
+          state.qrCustom = false;
+          state.qrLink = $("inQrLink").value.trim();
+          if (state.qrLink && generateQr(state.qrLink)) {
+            setStatus("QR code generated automatically from your link.");
+          }
+          saveState();
+        });
+        $("qrWaBtn").addEventListener("click", function () {
+          state.qrMode = "whatsapp";
+          $("qrModeSel").value = "whatsapp";
+          updateQrFromMode();
+          if (state.qrLink) setStatus("QR code now opens WhatsApp for " + state.phone1 + ".");
+        });
+        $("qrUploadBtn").addEventListener("click", function () { $("qrFile").click(); });
+        $("qrFile").addEventListener("change", function () {
+          var f = $("qrFile").files && $("qrFile").files[0];
+          if (!f) return;
+          var fr = new FileReader();
+          fr.onload = function () {
+            state.qrCustom = true;
+            setQr(String(fr.result));
+            saveState();
+            setStatus("Custom QR image applied.");
+          };
+          fr.readAsDataURL(f);
+        });
+        $("qrResetBtn").addEventListener("click", function () {
+          var defLink = defaultState().qrLink;
+          state.qrCustom = false;
+          state.qrStyle = "reference";
+          state.qrMode = "url";
+          state.qrLink = defLink;
+          $("qrStyleSel").value = "reference";
+          $("qrModeSel").value = "url";
+          $("inQrLink").value = defLink;
+          if (generateQr(defLink)) {
+            saveState();
+            setStatus("Reference QR code restored.");
+          }
+        });
+
+        /* Currency & Labels */
+        $("currencySel").addEventListener("change", function () {
+          state.currency = $("currencySel").value;
+          $("customCurWrap").style.display = state.currency === "custom" ? "block" : "none";
+          renderRows();
+          saveState();
+        });
+        $("langPresets").addEventListener("click", function (ev) {
+          var b = ev.target.closest("button[data-pre]");
+          if (!b) return;
+          state.originPre = b.getAttribute("data-pre");
+          state.originSuf = b.getAttribute("data-suf");
+          $("inOriginPre").value = state.originPre;
+          $("inOriginSuf").value = state.originSuf;
+          renderText();
+          saveState();
+        });
+        $("contactIconSel").addEventListener("change", function () {
+          state.contactIcon = $("contactIconSel").value;
+          fixAlignments();
+          saveState();
+        });
+        function syncLogoUi() {
+          $("logoClearBtn").style.display = state.companyLogo ? "inline-flex" : "none";
+        }
+        $("logoUploadBtn").addEventListener("click", function () { $("logoFile").click(); });
+        $("logoFile").addEventListener("change", function () {
+          var f = $("logoFile").files && $("logoFile").files[0];
+          if (!f) return;
+          var fr = new FileReader();
+          fr.onload = function () {
+            state.companyLogo = String(fr.result);
+            syncLogoUi();
+            fixAlignments();
+            saveState();
+          };
+          fr.readAsDataURL(f);
+        });
+        $("logoClearBtn").addEventListener("click", function () {
+          state.companyLogo = null;
+          $("logoFile").value = "";
+          syncLogoUi();
+          fixAlignments();
+          saveState();
+        });
+        $("chkShowValid").addEventListener("change", function () {
+          state.showValid = $("chkShowValid").checked;
+          fixAlignments();
+          saveState();
+        });
+        function formatValidityDate(dt) {
+          var months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+          return String(dt.getDate()).padStart(2, "0") + "-" + months[dt.getMonth()] + "-" + dt.getFullYear();
+        }
+        $("inValidDate").addEventListener("change", function () {
+          if (!$("inValidDate").value) return;
+          var p = $("inValidDate").value.split("-");
+          var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          state.valid = formatValidityDate(dt);
+          $("inValid").value = state.valid;
+          renderText();
+          saveState();
+        });
+        $("dateQuickBtns").addEventListener("click", function (ev) {
+          var b = ev.target.closest("button");
+          if (!b) return;
+          var dt = new Date();
+          if (b.hasAttribute("data-eom")) dt = new Date(dt.getFullYear(), dt.getMonth() + 1, 0);
+          else dt.setDate(dt.getDate() + Number(b.getAttribute("data-days") || 0));
+          state.valid = formatValidityDate(dt);
+          $("inValid").value = state.valid;
+          $("inValidDate").value = dt.toISOString().slice(0, 10);
+          renderText();
+          saveState();
+        });
+
+        /* Templates & JSON */
+        $("saveTplBtn").addEventListener("click", function () {
+          var name = ($("inTplName").value || "").trim() || (state.route + " · " + state.valid);
+          var list = loadTemplates();
+          list.unshift({ name: name, data: JSON.parse(JSON.stringify(state)) });
+          if (list.length > 20) list = list.slice(0, 20);
+          saveTemplates(list);
+          renderTemplatesList();
+          $("inTplName").value = "";
+          setStatus("Saved template \"" + name + "\".");
+        });
+        $("exportJsonBtn").addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = buildFilename("json");
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+        $("importJsonBtn").addEventListener("click", function () { $("importJsonFile").click(); });
+        $("importJsonFile").addEventListener("change", function () {
+          var f = $("importJsonFile").files && $("importJsonFile").files[0];
+          if (!f) return;
+          var fr = new FileReader();
+          fr.onload = function () {
+            try {
+              applyLoadedState(JSON.parse(String(fr.result)));
+              setStatus("Imported sticker configuration.");
+            } catch (e) { setStatus("Invalid JSON file.", true); }
+          };
+          fr.readAsText(f);
+          $("importJsonFile").value = "";
+        });
+        $("resetAllBtn").addEventListener("click", function () {
+          if (!confirm("Reset sticker text, rates, and colours to the reference defaults?")) return;
+          localStorage.removeItem(STORAGE_KEY);
+          applyLoadedState(defaultState());
+          setStatus("Sticker reset to reference defaults.");
+        });
+
+        /* ---------- Firebase Cloud Sync ---------- */
+
+        var fbRuntime = {
+          sdkPromise: null,
+          app: null,
+          unsub: null,
+          connected: false,
+          applyingRemote: false,
+          pushTimer: null,
+          lastJson: ""
+        };
+
+        function setFbUiStatus(msg, mode) {
+          var el = $("fbStatusMsg");
+          el.textContent = msg || "";
+          el.className = mode === "err" ? "err" : (mode === "ok" ? "ok" : "");
+          var pill = $("headerSyncPill");
+          var txt = $("headerSyncText");
+          pill.classList.remove("connected", "error");
+          if (mode === "ok") {
+            pill.classList.add("connected");
+            txt.textContent = "Synced";
+          } else if (mode === "err") {
+            pill.classList.add("error");
+            txt.textContent = "Sync error";
+          } else if (fbCfg.enabled && fbRuntime.connected) {
+            pill.classList.add("connected");
+            txt.textContent = "Synced";
+          } else {
+            txt.textContent = "Local";
+          }
+        }
+
+        function loadSavedFbConfig() {
+          try {
+            var raw = localStorage.getItem(FB_CFG_KEY);
+            if (raw) fbCfg = Object.assign({}, defaultFbConfig(), JSON.parse(raw));
+          } catch (e) {}
+        }
+
+        function saveFbConfig() {
+          try { localStorage.setItem(FB_CFG_KEY, JSON.stringify(fbCfg)); } catch (e) {}
+        }
+
+        function syncFbInputs() {
+          $("chkFbEnabled").checked = Boolean(fbCfg.enabled);
+          $("chkFbAuto").checked = Boolean(fbCfg.autoSync);
+          $("fbTypeSel").value = fbCfg.type || "firestore";
+          $("inFbDocId").value = fbCfg.docId || "azad-wattan-main";
+          $("inFbPath").value = fbCfg.path || "freight_stickers";
+          $("inFbApiKey").value = fbCfg.apiKey || "";
+          $("inFbProjectId").value = fbCfg.projectId || "";
+          $("inFbDbUrl").value = fbCfg.databaseURL || "";
+          $("inFbAppId").value = fbCfg.appId || "";
+        }
+
+        function readFbInputs() {
+          fbCfg.enabled = $("chkFbEnabled").checked;
+          fbCfg.autoSync = $("chkFbAuto").checked;
+          fbCfg.type = $("fbTypeSel").value;
+          fbCfg.docId = ($("inFbDocId").value || "azad-wattan-main").trim();
+          fbCfg.path = ($("inFbPath").value || "freight_stickers").trim();
+          fbCfg.apiKey = $("inFbApiKey").value.trim();
+          fbCfg.projectId = $("inFbProjectId").value.trim();
+          fbCfg.databaseURL = $("inFbDbUrl").value.trim();
+          fbCfg.appId = $("inFbAppId").value.trim();
+          fbCfg.authDomain = fbCfg.projectId ? (fbCfg.projectId + ".firebaseapp.com") : "";
+        }
+
+        $("inFbJson").addEventListener("input", function () {
+          var txt = $("inFbJson").value.trim();
+          if (!txt) return;
+          try {
+            /* Accept either strict JSON or pasted JS object literal from Firebase console */
+            var normalized = txt
+              .replace(/^(const|let|var)\s+\w+\s*=\s*/i, "")
+              .replace(/;+\s*$/, "")
+              .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+              .replace(/'([^']*)'/g, '"$1"');
+            var obj = JSON.parse(normalized);
+            if (obj.apiKey) $("inFbApiKey").value = obj.apiKey;
+            if (obj.projectId) $("inFbProjectId").value = obj.projectId;
+            if (obj.databaseURL) $("inFbDbUrl").value = obj.databaseURL;
+            if (obj.appId) $("inFbAppId").value = obj.appId;
+            setFbUiStatus("Parsed Firebase config fields. Click Save & Connect.", "ok");
+          } catch (e) { /* user still typing */ }
+        });
+
+        function loadScript(src) {
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement("script");
+            s.src = src;
+            s.async = true;
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error("Failed to load " + src)); };
+            document.head.appendChild(s);
+          });
+        }
+
+        function ensureFirebaseSdk() {
+          if (typeof window.firebase !== "undefined") return Promise.resolve();
+          if (fbRuntime.sdkPromise) return fbRuntime.sdkPromise;
+          var base = "https://www.gstatic.com/firebasejs/10.14.1/";
+          fbRuntime.sdkPromise = loadScript(base + "firebase-app-compat.js")
+            .then(function () { return loadScript(base + "firebase-firestore-compat.js"); })
+            .then(function () { return loadScript(base + "firebase-database-compat.js"); });
+          return fbRuntime.sdkPromise;
+        }
+
+        function disconnectFirebase() {
+          if (fbRuntime.unsub) {
+            try { fbRuntime.unsub(); } catch (e) {}
+            fbRuntime.unsub = null;
+          }
+          fbRuntime.connected = false;
+          setFbUiStatus("Disconnected (Local mode).", "");
+        }
+
+        /* ---------- History & Saved Entries ---------- */
+
+        var historyFilter = "all";
+        var historyQuery = "";
+
+        function loadHistory() {
+          try {
+            var arr = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+
+        function saveHistoryList(arr) {
+          /* Keep pinned & saved entries first when capping at 60 items */
+          var sorted = arr.slice().sort(function (a, b) {
+            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+            return (b.savedAt || 0) - (a.savedAt || 0);
+          });
+          if (sorted.length > 60) sorted = sorted.slice(0, 60);
+          try {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(sorted));
+          } catch (e) {
+            setStatus("History storage is full — clear older entries.", true);
+          }
+          updateHistoryCount();
+          return sorted;
+        }
+
+        function snapshotState() {
+          var copy = JSON.parse(JSON.stringify(state));
+          if (!copy.qrCustom) copy.qrData = null;
+          return copy;
+        }
+
+        function defaultEntryLabel(d) {
+          var parts = [];
+          if (d.route) parts.push(d.route);
+          if (d.company) parts.push(d.company);
+          if (d.valid) parts.push(d.valid);
+          return parts.join(" · ") || "Freight Sticker";
+        }
+
+        function ratesSummary(d) {
+          var cur = d.currency === "custom" ? (d.customCurrency || "") : (d.currency || "");
+          return (d.rows || []).map(function (r) {
+            return (r.name || "—") + ": " + cur + (r.price || "0");
+          }).join("  |  ");
+        }
+
+        function updateHistoryCount() {
+          var count = loadHistory().length;
+          var lbl = $("historyBtnLabel");
+          if (lbl) lbl.textContent = "History (" + count + ")";
+        }
+
+        function recordEntry(kind, customLabel) {
+          var data = snapshotState();
+          var sig = JSON.stringify(data);
+          var list = loadHistory();
+
+          if (kind === "export" && list.length) {
+            var latest = list.slice().sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); })[0];
+            if (latest && latest.sig === sig && latest.kind === "export") {
+              latest.savedAt = Date.now();
+              saveHistoryList(list);
+              renderHistoryList();
+              return latest;
+            }
+          }
+
+          var entry = {
+            id: "e_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+            label: (customLabel || "").trim() || defaultEntryLabel(data),
+            kind: kind === "saved" ? "saved" : "export",
+            pinned: false,
+            savedAt: Date.now(),
+            sig: sig,
+            data: data
+          };
+          list.unshift(entry);
+          saveHistoryList(list);
+          renderHistoryList();
+          if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected && !fbRuntime.applyingRemote) {
+            scheduleFirebasePush();
+          }
+          return entry;
+        }
+
+        function renderHistoryList() {
+          var box = $("historyList");
+          if (!box) return;
+          box.innerHTML = "";
+          var q = historyQuery.toLowerCase();
+          var list = loadHistory().filter(function (item) {
+            if (historyFilter === "saved" && item.kind !== "saved") return false;
+            if (historyFilter === "export" && item.kind !== "export") return false;
+            if (!q) return true;
+            var d = item.data || {};
+            var hay = [
+              item.label, d.title, d.route, d.origin, d.company, d.phone1, d.phone2, d.valid,
+              (d.rows || []).map(function (r) { return r.name + " " + r.price; }).join(" ")
+            ].join(" ").toLowerCase();
+            return hay.indexOf(q) >= 0;
+          });
+
+          if (!list.length) {
+            var empty = document.createElement("div");
+            empty.className = "hist-empty";
+            empty.textContent = q ? "No matching entries found." : "No saved entries or download history yet. Click \"Save entry\" or download a sticker to record one.";
+            box.appendChild(empty);
+            return;
+          }
+
+          list.forEach(function (item) {
+            var card = document.createElement("div");
+            card.className = "hist-item";
+
+            var top = document.createElement("div");
+            top.className = "hist-top";
+
+            var title = document.createElement("div");
+            title.className = "hist-title";
+            var badge = document.createElement("span");
+            badge.className = "hist-badge" + (item.kind === "saved" ? " saved" : "");
+            badge.textContent = item.kind === "saved" ? "Saved" : "Download";
+            title.appendChild(badge);
+            title.appendChild(document.createTextNode(item.label || defaultEntryLabel(item.data || {})));
+
+            var meta = document.createElement("span");
+            meta.className = "hist-meta";
+            meta.textContent = new Date(item.savedAt || Date.now()).toLocaleString();
+
+            top.appendChild(title);
+            top.appendChild(meta);
+
+            var rates = document.createElement("div");
+            rates.className = "hist-rates";
+            rates.textContent = ratesSummary(item.data || {});
+
+            var acts = document.createElement("div");
+            acts.className = "hist-acts";
+
+            var loadB = document.createElement("button");
+            loadB.type = "button"; loadB.className = "btn primary sm"; loadB.textContent = "Load entry";
+            loadB.addEventListener("click", function () {
+              applyLoadedState(item.data);
+              $("historyModal").classList.remove("open");
+              setStatus("Loaded entry \"" + item.label + "\".");
+            });
+
+            var pinB = document.createElement("button");
+            pinB.type = "button"; pinB.className = "btn sm" + (item.pinned ? " active" : "");
+            pinB.textContent = item.pinned ? "★ Pinned" : "☆ Pin";
+            pinB.addEventListener("click", function () {
+              var all = loadHistory();
+              var found = all.find(function (x) { return x.id === item.id; });
+              if (found) found.pinned = !found.pinned;
+              saveHistoryList(all);
+              renderHistoryList();
+              if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected) scheduleFirebasePush();
+            });
+
+            var renB = document.createElement("button");
+            renB.type = "button"; renB.className = "btn sm"; renB.textContent = "Rename";
+            renB.addEventListener("click", function () {
+              var nextName = prompt("Entry label:", item.label || "");
+              if (nextName === null) return;
+              var all = loadHistory();
+              var found = all.find(function (x) { return x.id === item.id; });
+              if (found) found.label = nextName.trim() || defaultEntryLabel(found.data || {});
+              saveHistoryList(all);
+              renderHistoryList();
+              if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected) scheduleFirebasePush();
+            });
+
+            var delB = document.createElement("button");
+            delB.type = "button"; delB.className = "btn sm"; delB.style.color = "var(--danger)";
+            delB.textContent = "Delete";
+            delB.addEventListener("click", function () {
+              var next = loadHistory().filter(function (x) { return x.id !== item.id; });
+              saveHistoryList(next);
+              renderHistoryList();
+              if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected) scheduleFirebasePush();
+            });
+
+            acts.appendChild(loadB);
+            acts.appendChild(pinB);
+            acts.appendChild(renB);
+            acts.appendChild(delB);
+
+            card.appendChild(top);
+            card.appendChild(rates);
+            card.appendChild(acts);
+            box.appendChild(card);
+          });
+        }
+
+        function mergeRemoteHistory(remoteArr) {
+          if (!Array.isArray(remoteArr)) return;
+          var local = loadHistory();
+          var byId = {};
+          local.forEach(function (it) { if (it && it.id) byId[it.id] = it; });
+          remoteArr.forEach(function (it) {
+            if (!it || !it.id) return;
+            if (!byId[it.id] || (it.savedAt || 0) >= (byId[it.id].savedAt || 0)) {
+              byId[it.id] = it;
+            }
+          });
+          var merged = Object.keys(byId).map(function (k) { return byId[k]; });
+          saveHistoryList(merged);
+          renderHistoryList();
+        }
+
+        function cloudPayload() {
+          return {
+            sticker: snapshotState(),
+            history: loadHistory(),
+            updatedAt: Date.now()
+          };
+        }
+
+        function pushToFirebase() {
+          if (!fbRuntime.connected || !fbRuntime.app) return Promise.reject(new Error("Not connected"));
+          var payload = cloudPayload();
+          fbRuntime.lastJson = JSON.stringify({ sticker: payload.sticker, history: payload.history });
+          if (fbCfg.type === "rtdb") {
+            var ref = fbRuntime.app.database().ref(fbCfg.path + "/" + fbCfg.docId);
+            return ref.set(payload).then(function () {
+              setFbUiStatus("Pushed to Realtime DB at " + new Date().toLocaleTimeString(), "ok");
+            });
+          } else {
+            var docRef = fbRuntime.app.firestore().collection(fbCfg.path).doc(fbCfg.docId);
+            return docRef.set(payload).then(function () {
+              setFbUiStatus("Synced to Firestore at " + new Date().toLocaleTimeString(), "ok");
+            });
+          }
+        }
+
+        function scheduleFirebasePush() {
+          clearTimeout(fbRuntime.pushTimer);
+          fbRuntime.pushTimer = setTimeout(function () {
+            pushToFirebase().catch(function (err) {
+              setFbUiStatus("Sync push error: " + (err && err.message ? err.message : err), "err");
+            });
+          }, 500);
+        }
+
+        function handleRemoteSnapshot(data) {
+          if (!data || !data.sticker) return;
+          var incomingJson = JSON.stringify({ sticker: data.sticker, history: data.history || [] });
+          if (incomingJson === fbRuntime.lastJson) return;
+          fbRuntime.lastJson = incomingJson;
+          fbRuntime.applyingRemote = true;
+          try {
+            applyLoadedState(data.sticker, true);
+            if (Array.isArray(data.history)) mergeRemoteHistory(data.history);
+            setFbUiStatus("Updated from cloud at " + new Date().toLocaleTimeString(), "ok");
+          } finally {
+            fbRuntime.applyingRemote = false;
+          }
+        }
+
+        function connectFirebase() {
+          readFbInputs();
+          saveFbConfig();
+          if (!fbCfg.enabled) {
+            disconnectFirebase();
+            return Promise.resolve();
+          }
+          if (!fbCfg.apiKey || !fbCfg.projectId || (fbCfg.type === "rtdb" && !fbCfg.databaseURL)) {
+            setFbUiStatus("Fill in apiKey, projectId (and databaseURL for Realtime DB).", "err");
+            return Promise.reject(new Error("Missing Firebase config"));
+          }
+
+          setFbUiStatus("Connecting to Firebase…", "");
+          return ensureFirebaseSdk().then(function () {
+            if (fbRuntime.unsub) {
+              try { fbRuntime.unsub(); } catch (e) {}
+              fbRuntime.unsub = null;
+            }
+            var appName = "stickerSync_" + fbCfg.projectId;
+            var existing = window.firebase.apps.find(function (a) { return a.name === appName; });
+            var cfgObj = {
+              apiKey: fbCfg.apiKey,
+              authDomain: fbCfg.authDomain,
+              projectId: fbCfg.projectId,
+              appId: fbCfg.appId || undefined
+            };
+            if (fbCfg.databaseURL) cfgObj.databaseURL = fbCfg.databaseURL;
+
+            var initApp = function () {
+              fbRuntime.app = window.firebase.initializeApp(cfgObj, appName);
+              fbRuntime.connected = true;
+
+              if (fbCfg.type === "rtdb") {
+                var ref = fbRuntime.app.database().ref(fbCfg.path + "/" + fbCfg.docId);
+                var cb = function (snap) { handleRemoteSnapshot(snap.val()); };
+                ref.on("value", cb, function (err) {
+                  setFbUiStatus("Realtime DB error: " + err.message, "err");
+                });
+                fbRuntime.unsub = function () { ref.off("value", cb); };
+              } else {
+                var docRef = fbRuntime.app.firestore().collection(fbCfg.path).doc(fbCfg.docId);
+                fbRuntime.unsub = docRef.onSnapshot(function (doc) {
+                  if (doc.exists) handleRemoteSnapshot(doc.data());
+                }, function (err) {
+                  setFbUiStatus("Firestore error: " + err.message, "err");
+                });
+              }
+              setFbUiStatus("Connected to Firebase (" + fbCfg.type + ").", "ok");
+            };
+
+            if (existing) {
+              return existing.delete().then(initApp);
+            }
+            initApp();
+          }).catch(function (err) {
+            fbRuntime.connected = false;
+            setFbUiStatus("Connection failed: " + (err && err.message ? err.message : err), "err");
+          });
+        }
+
+        $("fbConnectBtn").addEventListener("click", function () {
+          $("chkFbEnabled").checked = true;
+          connectFirebase();
+        });
+        $("fbPushBtn").addEventListener("click", function () {
+          var p = fbRuntime.connected ? Promise.resolve() : connectFirebase();
+          p.then(function () { return pushToFirebase(); }).catch(function (err) {
+            setFbUiStatus("Push failed: " + (err && err.message ? err.message : err), "err");
+          });
+        });
+        $("fbPullBtn").addEventListener("click", function () {
+          var p = fbRuntime.connected ? Promise.resolve() : connectFirebase();
+          p.then(function () {
+            if (!fbRuntime.connected) return;
+            if (fbCfg.type === "rtdb") {
+              return fbRuntime.app.database().ref(fbCfg.path + "/" + fbCfg.docId).once("value").then(function (snap) {
+                if (snap.val()) handleRemoteSnapshot(snap.val());
+                else setFbUiStatus("No sticker data found at that path yet.", "err");
+              });
+            } else {
+              return fbRuntime.app.firestore().collection(fbCfg.path).doc(fbCfg.docId).get().then(function (doc) {
+                if (doc.exists) handleRemoteSnapshot(doc.data());
+                else setFbUiStatus("Document does not exist in Firestore yet.", "err");
+              });
+            }
+          }).catch(function (err) {
+            setFbUiStatus("Pull failed: " + (err && err.message ? err.message : err), "err");
+          });
+        });
+        $("fbDisconnectBtn").addEventListener("click", function () {
+          $("chkFbEnabled").checked = false;
+          fbCfg.enabled = false;
+          saveFbConfig();
+          disconnectFirebase();
+        });
+
+        /* ---------- Export & Print ---------- */
+
+        function buildFilename(ext) {
+          var rawComp = String(state.company || "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+          var rawValid = String(state.valid || "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+          var base = rawComp || "azad-wattan-freight-sticker";
+          if (rawValid) base += "-" + rawValid;
+          return base + "." + ext;
+        }
+
+        var fontCssCache = null;
+        function embeddedFontCss() {
+          if (fontCssCache) return Promise.resolve({ css: fontCssCache, embedded: true });
+          return fetch("https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap")
+            .then(function (r) { if (!r.ok) throw new Error("font css"); return r.text(); })
+            .then(function (css) {
+              var urls = [];
+              css.replace(/url\((https:[^)]+)\)/g, function (m, u) { if (urls.indexOf(u) < 0) urls.push(u); return m; });
+              var chain = Promise.resolve(css);
+              urls.forEach(function (u) {
+                chain = chain.then(function (c) {
+                  return fetch(u).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+                    var bytes = new Uint8Array(buf);
+                    var bin = "";
+                    for (var i = 0; i < bytes.length; i += 8192) {
+                      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+                    }
+                    return c.split(u).join("data:font/woff2;base64," + btoa(bin));
+                  });
+                });
+              });
+              return chain.then(function (finalCss) {
+                fontCssCache = finalCss;
+                return { css: finalCss, embedded: true };
+              });
+            })
+            .catch(function () { return { css: "", embedded: false }; });
+        }
+
+        function buildClonedSvgXml(css) {
+          var clone = svg.cloneNode(true);
+          clone.setAttribute("xmlns", SVGNS);
+          clone.setAttribute("width", "1000");
+          clone.setAttribute("height", "980");
+          clone.removeAttribute("id");
+          if (css) {
+            var st = document.createElementNS(SVGNS, "style");
+            st.textContent = css;
+            clone.insertBefore(st, clone.firstChild);
+          }
+          if (state.qrData) clone.querySelector("#qrImg").setAttribute("href", state.qrData);
+          clone.querySelector("#waImg").setAttribute("href", WA_ICON_URI);
+          if (state.companyLogo) clone.querySelector("#companyLogoImg").setAttribute("href", state.companyLogo);
+          return new XMLSerializer().serializeToString(clone);
+        }
+
+        function renderStickerBlob(size) {
+          var h = Math.round(size * 0.98);
+          return embeddedFontCss().then(function (fontRes) {
+            var xml = buildClonedSvgXml(fontRes.css);
+            var url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+            return new Promise(function (resolve, reject) {
+              var img = new Image();
+              img.onload = function () {
+                try {
+                  var canvas = document.createElement("canvas");
+                  canvas.width = size; canvas.height = h;
+                  var ctx = canvas.getContext("2d");
+                  ctx.drawImage(img, 0, 0, size, h);
+                  URL.revokeObjectURL(url);
+                  canvas.toBlob(function (blob) {
+                    if (!blob) { reject(new Error("Canvas toBlob null")); return; }
+                    resolve({ blob: blob, embedded: fontRes.embedded });
+                  }, "image/png");
+                } catch (e) { URL.revokeObjectURL(url); reject(e); }
+              };
+              img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("SVG render failed")); };
+              img.src = url;
+            });
+          });
+        }
+
+        $("saveEntryBtn").addEventListener("click", function () {
+          var entry = recordEntry("saved");
+          setStatus("Saved entry \"" + entry.label + "\" to History.");
+        });
+
+        $("openHistoryBtn").addEventListener("click", function () {
+          renderHistoryList();
+          $("historyModal").classList.add("open");
+        });
+        $("closeHistoryBtn").addEventListener("click", function () {
+          $("historyModal").classList.remove("open");
+        });
+        $("historyModal").addEventListener("click", function (ev) {
+          if (ev.target === $("historyModal")) $("historyModal").classList.remove("open");
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") $("historyModal").classList.remove("open");
+        });
+        $("historyFilterTabs").addEventListener("click", function (ev) {
+          var b = ev.target.closest(".tab-btn");
+          if (!b) return;
+          historyFilter = b.getAttribute("data-filter") || "all";
+          Array.prototype.forEach.call($("historyFilterTabs").querySelectorAll(".tab-btn"), function (el) {
+            el.classList.toggle("active", el === b);
+          });
+          renderHistoryList();
+        });
+        $("inHistorySearch").addEventListener("input", function () {
+          historyQuery = $("inHistorySearch").value.trim();
+          renderHistoryList();
+        });
+        $("modalSaveEntryBtn").addEventListener("click", function () {
+          var lbl = $("inEntryLabel").value;
+          var entry = recordEntry("saved", lbl);
+          $("inEntryLabel").value = "";
+          setStatus("Saved entry \"" + entry.label + "\".");
+        });
+        $("clearHistoryBtn").addEventListener("click", function () {
+          var list = loadHistory();
+          var unpinned = list.filter(function (it) { return !it.pinned; });
+          if (!unpinned.length) { setStatus("No unpinned entries to clear."); return; }
+          if (!confirm("Clear " + unpinned.length + " unpinned entries from history?")) return;
+          var kept = list.filter(function (it) { return Boolean(it.pinned); });
+          saveHistoryList(kept);
+          renderHistoryList();
+          if (fbCfg.enabled && fbCfg.autoSync && fbRuntime.connected) scheduleFirebasePush();
+        });
+
+        $("downloadBtn").addEventListener("click", function () {
+          var btn = $("downloadBtn");
+          btn.disabled = true;
+          setStatus("Preparing your PNG…");
+          var size = parseInt($("sizeSel").value, 10) || 1800;
+
+          renderStickerBlob(size).then(function (res) {
+            btn.disabled = false;
+            if (lastPngUrl) URL.revokeObjectURL(lastPngUrl);
+            lastPngUrl = URL.createObjectURL(res.blob);
+            $("resultImg").src = lastPngUrl;
+            $("resultBox").style.display = "block";
+            var a = document.createElement("a");
+            a.href = lastPngUrl;
+            a.download = buildFilename("png");
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            recordEntry("export");
+            setStatus(res.embedded ? "Done — PNG downloaded & saved to history." : "Downloaded PNG (offline fallback fonts were used).", !res.embedded);
+          }).catch(function () {
+            btn.disabled = false;
+            setStatus("Export failed in this browser. Try opening the page in Chrome or Safari.", true);
+          });
+        });
+
+        $("copyPngBtn").addEventListener("click", function () {
+          if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+            setStatus("Clipboard image copy is not supported in this browser.", true);
+            return;
+          }
+          var size = parseInt($("sizeSel").value, 10) || 1800;
+          renderStickerBlob(size).then(function (res) {
+            return navigator.clipboard.write([new ClipboardItem({ "image/png": res.blob })]).then(function () {
+              recordEntry("export");
+              setStatus("Sticker PNG copied to clipboard!");
+            });
+          }).catch(function () { setStatus("Could not copy image to clipboard.", true); });
+        });
+
+        $("shareBtn").addEventListener("click", function () {
+          var size = parseInt($("sizeSel").value, 10) || 1800;
+          renderStickerBlob(size).then(function (res) {
+            var file = new File([res.blob], buildFilename("png"), { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], title: state.company || "Freight Sticker" }).then(function () {
+                recordEntry("export");
+              });
+            }
+            throw new Error("Unsupported");
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            setStatus("Direct file sharing is not supported on this browser.", true);
+          });
+        });
+
+        $("downloadSvgBtn").addEventListener("click", function () {
+          embeddedFontCss().then(function (fontRes) {
+            var xml = buildClonedSvgXml(fontRes.css);
+            var url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+            var a = document.createElement("a");
+            a.href = url; a.download = buildFilename("svg");
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            recordEntry("export");
+            setStatus("Done — SVG downloaded.");
+          });
+        });
+
+        function printSheet(count) {
+          renderStickerBlob(1200).then(function (res) {
+            var fr = new FileReader();
+            fr.onload = function () {
+              var sheet = $("printSheet");
+              sheet.innerHTML = "";
+              var dataUrl = String(fr.result);
+              var loaded = 0;
+              for (var i = 0; i < count; i++) {
+                var cell = document.createElement("div");
+                cell.className = "cell";
+                var im = document.createElement("img");
+                im.onload = function () {
+                  loaded++;
+                  if (loaded === count) window.print();
+                };
+                im.src = dataUrl;
+                cell.appendChild(im);
+                sheet.appendChild(cell);
+              }
+            };
+            fr.readAsDataURL(res.blob);
+          });
+        }
+        $("print4Btn").addEventListener("click", function () { printSheet(4); });
+        $("print6Btn").addEventListener("click", function () { printSheet(6); });
+
+        /* ---------- Sync UI & Init ---------- */
+
+        function syncAllInputs() {
+          $("inTitle").value = state.title || "";
+          $("inRoute").value = state.route || "";
+          $("inOrigin").value = state.origin || "";
+          $("inOriginPre").value = state.originPre !== undefined ? state.originPre : "کرایہ از ";
+          $("inOriginSuf").value = state.originSuf !== undefined ? state.originSuf : " تا";
+          $("inCompany").value = state.company || "";
+          $("currencySel").value = state.currency !== undefined ? state.currency : "$";
+          $("customCurWrap").style.display = state.currency === "custom" ? "block" : "none";
+          $("inCustomCur").value = state.customCurrency || "";
+          $("inPriceSep").value = state.priceSep !== undefined ? state.priceSep : "  -";
+          $("inPhone1").value = state.phone1 || "";
+          $("inPhone2").value = state.phone2 || "";
+          $("contactIconSel").value = state.contactIcon || "whatsapp";
+          $("chkShowValid").checked = Boolean(state.showValid);
+          $("inValid").value = state.valid || "";
+          $("shapeSel").value = state.shape || "squircle";
+          $("stageBgSel").value = state.stageBg || "check";
+          $("chkPricePills").checked = Boolean(state.showPricePills);
+          $("qrStyleSel").value = state.qrStyle || "reference";
+          $("qrModeSel").value = state.qrMode || "url";
+          $("countryCodeSel").value = state.countryCode !== undefined ? state.countryCode : "92";
+          $("inQrLink").value = state.qrLink || "";
+          $("inQrWaMsg").value = state.qrWaMsg || "";
+          syncLogoUi();
+          syncColorInputs();
+          renderArrowGrid();
+        }
+
+        $("waImg").setAttribute("href", WA_ICON_URI);
+        loadSavedState();
+        loadSavedFbConfig();
+        syncFbInputs();
+        syncAllInputs();
+        renderTemplatesList();
+        updateHistoryCount();
+        renderHistoryList();
+        renderAll();
+
+        if (fbCfg.enabled && fbCfg.apiKey && fbCfg.projectId) {
+          connectFirebase();
+        }
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () {
+            renderText();
+            renderColors();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
